@@ -97,9 +97,12 @@ public class DataInitializer implements CommandLineRunner {
                 "basic:area:delete", "basic:area:status");
         Set<String> tableWritePerms = Set.of("basic:table:create", "basic:table:update",
                 "basic:table:delete", "basic:table:status", "basic:table:batch", "basic:table:qrcode");
+        Set<String> categoryWritePerms = Set.of("basic:category:create", "basic:category:update",
+                "basic:category:delete", "basic:category:status", "basic:category:sort", "basic:category:import");
         for (RoleDef r : roles) {
             boolean basicWritable = "HQ_ADMIN".equals(r.code()) || "HQ_OPERATOR".equals(r.code())
                     || "STORE_MANAGER".equals(r.code());
+            boolean categoryWritable = "HQ_ADMIN".equals(r.code()) || "HQ_OPERATOR".equals(r.code());
             for (Map<String, Object> m : menus) {
                 int client = intOf(m.get("client_type"), 1);
                 int platformOnly = intOf(m.get("platform_only"), 0);
@@ -114,6 +117,7 @@ public class DataInitializer implements CommandLineRunner {
                 }
                 if (!basicWritable && areaWritePerms.contains(perm)) grant = false;
                 if (!basicWritable && tableWritePerms.contains(perm)) grant = false;
+                if (!categoryWritable && categoryWritePerms.contains(perm)) grant = false;
                 if (grant) {
                     jdbc.update("INSERT INTO sys_role_menu (id,tenant_id,role_id,menu_id,created_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)",
                             idGen.next(), r.tenantId(), r.id(), longOf(m.get("id")));

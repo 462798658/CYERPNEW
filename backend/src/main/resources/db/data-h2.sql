@@ -71,13 +71,17 @@ INSERT INTO biz_table (id, tenant_id, store_id, area_id, table_code, table_name,
 INSERT INTO prod_unit (id, tenant_id, unit_code, unit_name) VALUES
 (4001, 1001, 'FEN', '份'), (4002, 1001, 'GE', '个'), (4003, 1001, 'BEI', '杯'), (4004, 1001, 'JIN', '斤');
 
-INSERT INTO prod_category (id, tenant_id, category_code, category_name, category_type, sort) VALUES
-(2001, 1001, 'HOT', '热菜', 1, 1),
-(2002, 1001, 'COLD', '凉菜', 1, 2),
-(2003, 1001, 'STAPLE', '主食', 1, 3),
-(2004, 1001, 'DRINK', '饮品', 1, 4),
-(2005, 1001, 'COMBO', '套餐', 2, 5),
-(2006, 1002, 'HOTPOT', '火锅', 1, 1);
+INSERT INTO prod_category (id, tenant_id, category_code, category_name, category_type, parent_id,
+                           category_level, category_path, source, sort) VALUES
+(2001, 1001, 'HOT', '热菜', 1, 0, 1, '0', 1, 1),
+(2002, 1001, 'COLD', '凉菜', 1, 0, 1, '0', 1, 2),
+(2003, 1001, 'STAPLE', '主食', 1, 0, 1, '0', 1, 3),
+(2004, 1001, 'DRINK', '饮品', 1, 0, 1, '0', 1, 4),
+(2005, 1001, 'COMBO', '套餐', 2, 0, 1, '0', 1, 5),
+(2101, 1001, 'HOT-STIR', '炒菜', 1, 2001, 2, '0/2001', 1, 1),
+(2102, 1001, 'HOT-SOUP', '汤羹', 1, 2001, 2, '0/2001', 1, 2),
+(2103, 1001, 'DRINK-TEA', '茶饮', 1, 2004, 2, '0/2004', 1, 1),
+(2006, 1002, 'HOTPOT', '火锅', 1, 0, 1, '0', 1, 1);
 
 INSERT INTO prod_dish (id, tenant_id, category_id, dish_code, dish_name, dish_type, sale_price, member_price, cost_price, unit_id, kitchen_type, sort) VALUES
 (8001, 1001, 2001, 'D001', '宫保鸡丁', 1, 38.00, 35.00, 15.5000, 4001, '热菜', 1),

@@ -362,7 +362,8 @@
     "sys_login_log": true,
     "inv_stock": true,
     "biz_area": true,
-    "biz_table": true
+    "biz_table": true,
+    "prod_category": true
   },
   "readOnlyFields": {
     "id": true,

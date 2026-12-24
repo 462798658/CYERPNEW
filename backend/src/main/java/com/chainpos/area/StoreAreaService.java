@@ -164,19 +164,49 @@ public class StoreAreaService {
 
     public List<Map<String, Object>> categoryTree() {
         List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT id, category_name, category_type FROM prod_category
-                WHERE tenant_id = ? AND status = 1 ORDER BY sort, id
+                SELECT id, parent_id, category_name, category_type, status FROM prod_category
+                WHERE tenant_id = ? AND deleted_flag = 0 ORDER BY sort, id
                 """, Ctx.tenantId());
-        List<Map<String, Object>> out = new ArrayList<>();
+        Map<Long, Map<String, Object>> byId = new LinkedHashMap<>();
+        for (Map<String, Object> row : rows) byId.put(SqlUtil.longOf(row.get("id")), row);
+        Map<Long, Map<String, Object>> nodes = new LinkedHashMap<>();
         for (Map<String, Object> row : rows) {
+            long id = SqlUtil.longOf(row.get("id"));
+            if (categoryHidden(id, byId)) continue;
             Map<String, Object> node = new LinkedHashMap<>();
-            node.put("id", SqlUtil.longOf(row.get("id")));
+            node.put("id", id);
             node.put("name", row.get("category_name"));
             node.put("categoryType", SqlUtil.intOf(row.get("category_type"), 1));
-            node.put("children", List.of());
-            out.add(node);
+            node.put("children", new ArrayList<Map<String, Object>>());
+            nodes.put(id, node);
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            long id = SqlUtil.longOf(row.get("id"));
+            Map<String, Object> node = nodes.get(id);
+            if (node == null) continue;
+            Map<String, Object> parent = nodes.get(SqlUtil.longOf(row.get("parent_id")));
+            if (parent == null) {
+                out.add(node);
+            } else {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> children = (List<Map<String, Object>>) parent.get("children");
+                children.add(node);
+            }
         }
         return out;
+    }
+
+    private boolean categoryHidden(long id, Map<Long, Map<String, Object>> byId) {
+        Set<Long> seen = new HashSet<>();
+        long cur = id;
+        while (cur > 0 && seen.add(cur)) {
+            Map<String, Object> row = byId.get(cur);
+            if (row == null) return false;
+            if (SqlUtil.intOf(row.get("status"), 1) != 1) return true;
+            cur = SqlUtil.longOf(row.get("parent_id"));
+        }
+        return false;
     }
 
     private Map<String, Object> load(long id) {

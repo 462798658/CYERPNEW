@@ -338,12 +338,18 @@ CREATE TABLE IF NOT EXISTS prod_category (
   category_code VARCHAR(32) NOT NULL,
   category_name VARCHAR(64) NOT NULL,
   category_type TINYINT DEFAULT 1,
+  parent_id BIGINT DEFAULT 0,
+  category_level TINYINT DEFAULT 1,
+  category_path VARCHAR(200) DEFAULT '',
+  source TINYINT DEFAULT 1,
   sort INT DEFAULT 0,
   status TINYINT DEFAULT 1,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS idx_prod_category_tenant ON prod_category (tenant_id, parent_id, status, sort);
 
 CREATE TABLE IF NOT EXISTS prod_dish (
   id BIGINT PRIMARY KEY,

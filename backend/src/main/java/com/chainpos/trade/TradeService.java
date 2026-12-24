@@ -131,10 +131,18 @@ public class TradeService {
 
     public Map<String, Object> storeMenu(Long storeId) {
         Long sid = resolveStore(storeId);
-        List<Map<String, Object>> categories = jdbc.queryForList("""
-                SELECT id, category_name, category_type FROM prod_category
-                WHERE tenant_id = ? AND status = 1 ORDER BY sort, id
+        List<Map<String, Object>> categoryRows = jdbc.queryForList("""
+                SELECT id, parent_id, category_name, category_type, status FROM prod_category
+                WHERE tenant_id = ? AND deleted_flag = 0 ORDER BY sort, id
                 """, Ctx.tenantId());
+        Map<Long, Map<String, Object>> categoryById = new HashMap<>();
+        for (Map<String, Object> c : categoryRows) categoryById.put(SqlUtil.longOf(c.get("id")), c);
+        Set<Long> allowedCategoryIds = new HashSet<>();
+        for (Map<String, Object> c : categoryRows) {
+            if (!categoryHidden(SqlUtil.longOf(c.get("id")), categoryById)) {
+                allowedCategoryIds.add(SqlUtil.longOf(c.get("id")));
+            }
+        }
         List<Map<String, Object>> dishes = jdbc.queryForList("""
                 SELECT d.id, d.dish_name, d.dish_code, d.category_id, d.dish_type, d.sold_out,
                        COALESCE(NULLIF(sd.sale_price,0), d.sale_price) AS price,
@@ -145,7 +153,8 @@ public class TradeService {
                 ORDER BY d.sort, d.id
                 """, sid);
         List<Map<String, Object>> cats = new ArrayList<>();
-        for (Map<String, Object> c : categories) {
+        for (Map<String, Object> c : categoryRows) {
+            if (!allowedCategoryIds.contains(SqlUtil.longOf(c.get("id")))) continue;
             cats.add(new LinkedHashMap<>(Map.of(
                     "id", SqlUtil.longOf(c.get("id")),
                     "name", c.get("category_name"),
@@ -153,6 +162,8 @@ public class TradeService {
         }
         List<Map<String, Object>> ds = new ArrayList<>();
         for (Map<String, Object> d : dishes) {
+            long categoryId = SqlUtil.longOf(d.get("category_id"));
+            if (categoryId > 0 && !allowedCategoryIds.contains(categoryId)) continue;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", SqlUtil.longOf(d.get("id")));
             m.put("name", d.get("dish_name"));
@@ -169,6 +180,18 @@ public class TradeService {
         out.put("categories", cats);
         out.put("dishes", ds);
         return out;
+    }
+
+    private boolean categoryHidden(long id, Map<Long, Map<String, Object>> categoryById) {
+        Set<Long> seen = new HashSet<>();
+        long cur = id;
+        while (cur > 0 && seen.add(cur)) {
+            Map<String, Object> row = categoryById.get(cur);
+            if (row == null) return false;
+            if (SqlUtil.intOf(row.get("status"), 1) != 1) return true;
+            cur = SqlUtil.longOf(row.get("parent_id"));
+        }
+        return false;
     }
 
     @Transactional

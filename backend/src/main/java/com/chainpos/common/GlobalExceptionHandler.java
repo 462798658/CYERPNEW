@@ -20,6 +20,11 @@ public class GlobalExceptionHandler {
         return Result.fail(400, "请求参数格式错误");
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public Result<Void> tooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+        return Result.fail(400, "文件大小不能超过 5MB");
+    }
+
     @ExceptionHandler(Exception.class)
     public Result<Void> error(Exception e) {
         log.error("系统异常", e);
