@@ -62,6 +62,7 @@ npm run build   # 产物输出到 backend/src/main/resources/static
 - [业务结构与功能](docs/03-业务结构与功能.md)
 - [菜单清单与权限编码](docs/04-菜单清单.md)
 - [交付验收清单](docs/05-交付验收清单.md)
+- [桌台区域需求文档](docs/requirements/桌台区域%20需求文档.docx)
 
 ## 说明
 
