@@ -49,7 +49,7 @@ public class TradeService {
                 """, sid);
         List<Map<String, Object>> tables = jdbc.queryForList("""
                 SELECT id, area_id, table_name, table_code, seat_count, table_type, status, min_charge
-                FROM biz_table WHERE store_id = ? ORDER BY sort, id
+                FROM biz_table WHERE store_id = ? AND status IN (1,2) AND deleted_flag = 0 ORDER BY sort, id
                 """, sid);
         List<Map<String, Object>> sessions = jdbc.queryForList("""
                 SELECT * FROM biz_table_session WHERE store_id = ? AND status IN (1,2,3) ORDER BY id DESC
@@ -95,11 +95,22 @@ public class TradeService {
 
     @Transactional
     public Map<String, Object> openTable(long tableId, Map<String, Object> body) {
-        List<Map<String, Object>> tables = jdbc.queryForList("SELECT * FROM biz_table WHERE id = ?", tableId);
+        List<Map<String, Object>> tables = jdbc.queryForList(
+                "SELECT * FROM biz_table WHERE id = ? AND deleted_flag = 0", tableId);
         if (tables.isEmpty()) throw new BizException("桌台不存在");
         Map<String, Object> table = tables.get(0);
+        int tableStatus = SqlUtil.intOf(table.get("status"), 1);
+        if (tableStatus != 1 && tableStatus != 2) throw new BizException("桌台已停用，无法开台");
         long storeId = SqlUtil.longOf(table.get("store_id"));
         if (!Ctx.hasStore(storeId)) throw new BizException(403, "无权操作该门店");
+        long areaId = SqlUtil.longOf(table.get("area_id"));
+        if (areaId > 0) {
+            List<Map<String, Object>> areas = jdbc.queryForList(
+                    "SELECT status FROM biz_area WHERE id = ? AND deleted_flag = 0", areaId);
+            if (areas.isEmpty() || SqlUtil.intOf(areas.get(0).get("status"), 1) != 1) {
+                throw new BizException("所属区域已停用，无法开台");
+            }
+        }
         Long active = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM biz_table_session WHERE table_id = ? AND status IN (1,2,3)
                 """, Long.class, tableId);

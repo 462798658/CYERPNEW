@@ -16,6 +16,7 @@ import Tenants from '@/views/Tenants.vue'
 import O2o from '@/views/O2o.vue'
 import Groupon from '@/views/Groupon.vue'
 import StoreAreas from '@/views/StoreAreas.vue'
+import StoreTables from '@/views/StoreTables.vue'
 import { useUserStore, type MenuNode } from '@/stores/user'
 
 const router = createRouter({
@@ -39,6 +40,7 @@ function resolveComponent(component: string): { comp: any; props: any } {
   if (component === 'o2o') return { comp: O2o, props: {} }
   if (component === 'groupon') return { comp: Groupon, props: {} }
   if (component === 'store-areas') return { comp: StoreAreas, props: {} }
+  if (component === 'store-tables') return { comp: StoreTables, props: {} }
   if (component === 'stores') return { comp: CrudPage, props: { resource: 'sys_store', filters: {} } }
   if (component.startsWith('report:')) {
     return { comp: ReportPage, props: { code: component.slice(7) } }

@@ -54,7 +54,7 @@
     "sys_login_log": "登录日志",
     "sys_dict_type": "数据字典",
     "biz_area": "桌台区域",
-    "biz_table": "桌台档案",
+    "biz_table": "桌台管理",
     "biz_pay_method": "支付方式",
     "biz_surcharge": "附加费规则",
     "prod_category": "菜品分类",
@@ -361,7 +361,8 @@
     "sys_oper_log": true,
     "sys_login_log": true,
     "inv_stock": true,
-    "biz_area": true
+    "biz_area": true,
+    "biz_table": true
   },
   "readOnlyFields": {
     "id": true,

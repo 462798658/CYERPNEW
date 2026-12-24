@@ -3,6 +3,7 @@ package com.chainpos.area;
 import com.chainpos.common.Result;
 import com.chainpos.common.SqlUtil;
 import com.chainpos.security.RequirePerm;
+import com.chainpos.table.StoreTableService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,9 +13,17 @@ import java.util.Map;
 @RequestMapping("/api/store-areas")
 public class StoreAreaController {
     private final StoreAreaService service;
+    private final StoreTableService tableService;
 
-    public StoreAreaController(StoreAreaService service) {
+    public StoreAreaController(StoreAreaService service, StoreTableService tableService) {
         this.service = service;
+        this.tableService = tableService;
+    }
+
+    @GetMapping("/tree")
+    @RequirePerm("basic:table:list")
+    public Result<List<Map<String, Object>>> tree(@RequestParam(required = false) Long storeId) {
+        return Result.ok(tableService.areaTree(storeId));
     }
 
     @GetMapping

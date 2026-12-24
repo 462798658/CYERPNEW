@@ -236,6 +236,18 @@ CREATE TABLE IF NOT EXISTS biz_area (
 
 CREATE INDEX IF NOT EXISTS idx_biz_area_store ON biz_area (store_id, status, sort);
 
+CREATE TABLE IF NOT EXISTS biz_table_type (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  type_name VARCHAR(32) NOT NULL,
+  sort INT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_biz_table_type_tenant ON biz_table_type (tenant_id, status, sort);
+
 CREATE TABLE IF NOT EXISTS biz_table (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
@@ -245,6 +257,14 @@ CREATE TABLE IF NOT EXISTS biz_table (
   table_name VARCHAR(64) NOT NULL,
   seat_count INT DEFAULT 4,
   table_type TINYINT DEFAULT 1,
+  table_type_id BIGINT DEFAULT 0,
+  attach_fee_id BIGINT DEFAULT 0,
+  accept_reserve TINYINT DEFAULT 1,
+  scan_order_mode VARCHAR(32) DEFAULT 'default',
+  overtime_start_minutes INT DEFAULT 0,
+  overtime_ahead_minutes INT DEFAULT 0,
+  remind_times INT DEFAULT 0,
+  remind_interval_minutes INT DEFAULT 5,
   min_charge DECIMAL(12,2) DEFAULT 0,
   status TINYINT DEFAULT 1,
   sort INT DEFAULT 0,
@@ -252,6 +272,8 @@ CREATE TABLE IF NOT EXISTS biz_table (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS idx_biz_table_store ON biz_table (store_id, area_id, status, sort);
 
 CREATE TABLE IF NOT EXISTS biz_table_session (
   id BIGINT PRIMARY KEY,
