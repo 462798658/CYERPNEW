@@ -91,11 +91,17 @@ public class DataInitializer implements CommandLineRunner {
                     """, r.id(), r.tenantId(), r.code(), r.name(), r.type(), r.scope());
         }
 
-        List<Map<String, Object>> menus = jdbc.queryForList("SELECT id, client_type, platform_only FROM sys_menu ORDER BY id");
+        List<Map<String, Object>> menus = jdbc.queryForList(
+                "SELECT id, client_type, platform_only, permission_code FROM sys_menu ORDER BY id");
+        Set<String> areaWritePerms = Set.of("basic:area:create", "basic:area:update",
+                "basic:area:delete", "basic:area:status");
         for (RoleDef r : roles) {
+            boolean areaWritable = "HQ_ADMIN".equals(r.code()) || "HQ_OPERATOR".equals(r.code())
+                    || "STORE_MANAGER".equals(r.code());
             for (Map<String, Object> m : menus) {
                 int client = intOf(m.get("client_type"), 1);
                 int platformOnly = intOf(m.get("platform_only"), 0);
+                String perm = str(m.get("permission_code"));
                 boolean grant;
                 if (r.id() == 1) {
                     grant = client == 1;
@@ -104,6 +110,7 @@ public class DataInitializer implements CommandLineRunner {
                 } else {
                     grant = client == 2;
                 }
+                if (!areaWritable && areaWritePerms.contains(perm)) grant = false;
                 if (grant) {
                     jdbc.update("INSERT INTO sys_role_menu (id,tenant_id,role_id,menu_id,created_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)",
                             idGen.next(), r.tenantId(), r.id(), longOf(m.get("id")));

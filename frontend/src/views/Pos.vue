@@ -43,7 +43,7 @@
       <div class="panel pos-main">
         <div class="cat-tabs">
           <div class="cat-tab" :class="{ active: activeCategory === 0 }" @click="activeCategory = 0">全部</div>
-          <div v-for="c in categories" :key="c.id" class="cat-tab"
+          <div v-for="c in visibleCategories" :key="c.id" class="cat-tab"
                :class="{ active: activeCategory === Number(c.id) }" @click="activeCategory = Number(c.id)">
             {{ c.name }}
           </div>
@@ -157,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import http from '@/api/http'
@@ -189,9 +189,32 @@ const memberId = ref<number>()
 const members = ref<any[]>([])
 
 const totalTables = computed(() => areas.value.reduce((s, a) => s + a.tables.length, 0))
-const filteredDishes = computed(() =>
-  activeCategory.value === 0 ? dishes.value : dishes.value.filter((d) => Number(d.categoryId) === activeCategory.value)
+const activeArea = computed(() => {
+  if (!activeTable.value) return null
+  const id = Number(activeTable.value.id)
+  return areas.value.find((a) => (a.tables || []).some((t: any) => Number(t.id) === id)) || null
+})
+const allowedCategoryIds = computed<number[]>(() =>
+  mode.value === 'table' && activeTable.value
+    ? (activeArea.value?.categoryIds || []).map((x: any) => Number(x))
+    : []
 )
+const visibleCategories = computed(() =>
+  allowedCategoryIds.value.length
+    ? categories.value.filter((c) => allowedCategoryIds.value.includes(Number(c.id)))
+    : categories.value
+)
+const filteredDishes = computed(() => {
+  let list = dishes.value
+  if (allowedCategoryIds.value.length) {
+    list = list.filter((d) => allowedCategoryIds.value.includes(Number(d.categoryId)))
+  }
+  return activeCategory.value === 0 ? list : list.filter((d) => Number(d.categoryId) === activeCategory.value)
+})
+
+watch(activeTable, () => {
+  activeCategory.value = 0
+})
 const displayItems = computed(() => {
   const list: any[] = []
   for (const it of order.value?.items || []) {

@@ -360,7 +360,8 @@
   "readOnly": {
     "sys_oper_log": true,
     "sys_login_log": true,
-    "inv_stock": true
+    "inv_stock": true,
+    "biz_area": true
   },
   "readOnlyFields": {
     "id": true,

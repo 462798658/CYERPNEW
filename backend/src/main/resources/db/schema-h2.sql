@@ -226,12 +226,15 @@ CREATE TABLE IF NOT EXISTS biz_area (
   area_type TINYINT DEFAULT 1,
   min_charge DECIMAL(12,2) DEFAULT 0,
   service_charge_rate DECIMAL(6,4) DEFAULT 0,
+  category_ids VARCHAR(2000) DEFAULT '',
   sort INT DEFAULT 0,
   status TINYINT DEFAULT 1,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS idx_biz_area_store ON biz_area (store_id, status, sort);
 
 CREATE TABLE IF NOT EXISTS biz_table (
   id BIGINT PRIMARY KEY,

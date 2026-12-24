@@ -120,6 +120,12 @@ public class CrudService {
         if (!perm.isBlank() && !permissions.has(perm)) throw new BizException(403, "无权限：" + perm);
     }
 
+    private void checkWritable(String table) {
+        check(table);
+        Object ro = map("readOnly").get(table);
+        if (Boolean.TRUE.equals(ro)) throw new BizException("该资源不支持通用维护");
+    }
+
     public Map<String, Object> meta(String table) {
         check(table);
         String label = table;
@@ -323,7 +329,7 @@ public class CrudService {
 
     @Transactional
     public Map<String, Object> create(String table, Map<String, Object> body) {
-        check(table);
+        checkWritable(table);
         List<Col> cols = columns(table);
         Map<String, Object> values = new LinkedHashMap<>();
         for (Col c : cols) {
@@ -350,7 +356,7 @@ public class CrudService {
 
     @Transactional
     public Map<String, Object> update(String table, Long id, Map<String, Object> body) {
-        check(table);
+        checkWritable(table);
         List<Col> cols = columns(table);
         Map<String, Object> values = new LinkedHashMap<>();
         for (Col c : cols) {
@@ -376,7 +382,7 @@ public class CrudService {
 
     @Transactional
     public void delete(String table, Long id) {
-        check(table);
+        checkWritable(table);
         List<Col> cols = columns(table);
         List<Object> args = new ArrayList<>();
         args.add(id);

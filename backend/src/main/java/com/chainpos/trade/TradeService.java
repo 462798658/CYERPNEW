@@ -44,8 +44,8 @@ public class TradeService {
     public List<Map<String, Object>> tableBoard(Long storeId) {
         Long sid = resolveStore(storeId);
         List<Map<String, Object>> areas = jdbc.queryForList("""
-                SELECT id, area_name, area_type FROM biz_area
-                WHERE store_id = ? AND status = 1 ORDER BY sort, id
+                SELECT id, area_name, area_type, category_ids FROM biz_area
+                WHERE store_id = ? AND status = 1 AND deleted_flag = 0 ORDER BY sort, id
                 """, sid);
         List<Map<String, Object>> tables = jdbc.queryForList("""
                 SELECT id, area_id, table_name, table_code, seat_count, table_type, status, min_charge
@@ -64,6 +64,7 @@ public class TradeService {
             area.put("id", SqlUtil.longOf(a.get("id")));
             area.put("areaName", a.get("area_name"));
             area.put("areaType", SqlUtil.intOf(a.get("area_type"), 1));
+            area.put("categoryIds", parseCategoryIds(SqlUtil.str(a.get("category_ids"))));
             List<Map<String, Object>> ts = new ArrayList<>();
             for (Map<String, Object> t : tables) {
                 if (SqlUtil.longOf(t.get("area_id")) != SqlUtil.longOf(a.get("id"))) continue;
@@ -198,7 +199,7 @@ public class TradeService {
                 currentShiftId(storeId), SqlUtil.str(body.get("remark")), Ctx.userId());
         List<?> items = body.get("items") instanceof List<?> l ? l : List.of();
         for (Object o : items) {
-            if (o instanceof Map<?, ?> m) addItem(orderId, storeId, m);
+            if (o instanceof Map<?, ?> m) addItem(orderId, storeId, tableId, m);
         }
         recalc(orderId);
         if (session != null) {
@@ -211,7 +212,7 @@ public class TradeService {
         return orderView(orderId);
     }
 
-    private void addItem(long orderId, long storeId, Map<?, ?> m) {
+    private void addItem(long orderId, long storeId, long tableId, Map<?, ?> m) {
         long dishId = SqlUtil.longOf(m.get("dishId"));
         BigDecimal qty = SqlUtil.dec(m.get("qty"), BigDecimal.ONE);
         if (dishId == 0 || qty.signum() <= 0) return;
@@ -224,6 +225,11 @@ public class TradeService {
         if (dishes.isEmpty()) throw new BizException("菜品不存在：" + dishId);
         Map<String, Object> dish = dishes.get(0);
         if (SqlUtil.intOf(dish.get("sold_out"), 0) == 1) throw new BizException(dish.get("dish_name") + " 已估清");
+        Set<Long> allowedCategories = areaCategoryIds(tableId);
+        if (!allowedCategories.isEmpty()
+                && !allowedCategories.contains(SqlUtil.longOf(dish.get("category_id")))) {
+            throw new BizException("该区域不可售菜品：" + dish.get("dish_name"));
+        }
         BigDecimal price = SqlUtil.dec(dish.get("price"), BigDecimal.ZERO);
         BigDecimal amount = price.multiply(qty).setScale(2, RoundingMode.HALF_UP);
         BigDecimal cost = SqlUtil.dec(dish.get("cost_price"), BigDecimal.ZERO).multiply(qty).setScale(2, RoundingMode.HALF_UP);
@@ -234,6 +240,28 @@ public class TradeService {
                 """, idGen.next(), Ctx.tenantId(), storeId, orderId, dishId, dish.get("dish_name"),
                 SqlUtil.longOf(dish.get("category_id")), price, qty, amount, amount,
                 SqlUtil.dec(dish.get("cost_price"), BigDecimal.ZERO), cost, SqlUtil.str(m.get("flavorText")));
+    }
+
+    private Set<Long> areaCategoryIds(long tableId) {
+        if (tableId <= 0) return Set.of();
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT a.category_ids FROM biz_table t JOIN biz_area a ON a.id = t.area_id
+                WHERE t.id = ? AND t.deleted_flag = 0 AND a.deleted_flag = 0
+                """, tableId);
+        if (rows.isEmpty()) return Set.of();
+        return parseCategoryIds(SqlUtil.str(rows.get(0).get("category_ids")));
+    }
+
+    private Set<Long> parseCategoryIds(String text) {
+        if (text == null || text.isBlank()) return Set.of();
+        if (text.startsWith("[")) text = text.substring(1);
+        if (text.endsWith("]")) text = text.substring(0, text.length() - 1);
+        Set<Long> ids = new LinkedHashSet<>();
+        for (String part : text.split(",")) {
+            long id = SqlUtil.longOf(part.trim());
+            if (id > 0) ids.add(id);
+        }
+        return ids;
     }
 
     private void recalc(long orderId) {
@@ -255,9 +283,10 @@ public class TradeService {
         int status = SqlUtil.intOf(order.get("status"), 1);
         if (status == 4 || status == 5 || status == 7 || status == 8) throw new BizException("订单已结账，不能加菜");
         long storeId = SqlUtil.longOf(order.get("store_id"));
+        long tableId = SqlUtil.longOf(order.get("table_id"));
         List<?> items = body.get("items") instanceof List<?> l ? l : List.of();
         for (Object o : items) {
-            if (o instanceof Map<?, ?> m) addItem(orderId, storeId, m);
+            if (o instanceof Map<?, ?> m) addItem(orderId, storeId, tableId, m);
         }
         recalc(orderId);
         return orderView(orderId);
