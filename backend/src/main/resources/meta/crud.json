@@ -1,0 +1,378 @@
+{
+  "tables": [
+    "sys_region", "sys_store", "sys_config", "sys_oper_log", "sys_login_log", "sys_dict_type",
+    "biz_area", "biz_table", "biz_pay_method", "biz_surcharge",
+    "prod_category", "prod_dish", "prod_store_dish", "prod_combo", "prod_unit",
+    "mem_member", "mem_type", "mem_coupon", "mem_coupon_template", "mem_recharge_rule",
+    "mkt_promotion",
+    "inv_material_type", "inv_material", "inv_warehouse", "inv_supplier", "inv_stock",
+    "inv_dish_recipe", "inv_bill", "inv_bill_item",
+    "trade_credit_corp", "trade_credit_bill",
+    "dev_printer", "dev_device", "dev_kds_config"
+  ],
+  "perms": {
+    "sys_region": "system:region:list",
+    "sys_store": "system:store:list",
+    "sys_config": "system:param:list",
+    "sys_oper_log": "system:oper-log:list",
+    "sys_login_log": "system:login-log:list",
+    "sys_dict_type": "system:dict:list",
+    "biz_area": "basic:area:list",
+    "biz_table": "basic:table:list",
+    "biz_pay_method": "basic:pay:list",
+    "biz_surcharge": "basic:surcharge:list",
+    "prod_category": "basic:category:list",
+    "prod_dish": "basic:dish:list",
+    "prod_store_dish": "system:store-dish:list",
+    "prod_combo": "basic:combo:list",
+    "prod_unit": "basic:unit:list",
+    "mem_member": "member:member:list",
+    "mem_type": "member:type:list",
+    "mem_coupon": "member:coupon:list",
+    "mem_coupon_template": "member:coupon-template:list",
+    "mem_recharge_rule": "member:recharge-rule:list",
+    "mkt_promotion": "mkt:promotion:list",
+    "inv_material_type": "inventory:material-type:list",
+    "inv_material": "inventory:material:list",
+    "inv_warehouse": "inventory:warehouse:list",
+    "inv_supplier": "inventory:supplier:list",
+    "inv_stock": "inventory:report:stock",
+    "inv_dish_recipe": "inventory:recipe:list",
+    "inv_bill": "inventory:bill:purchase",
+    "inv_bill_item": "inventory:bill:purchase",
+    "trade_credit_corp": "credit:corp:list",
+    "trade_credit_bill": "credit:bill:list",
+    "dev_printer": "system:printer:list",
+    "dev_device": "system:device:list",
+    "dev_kds_config": "system:device:list"
+  },
+  "tableLabels": {
+    "sys_region": "门店区域",
+    "sys_store": "门店管理",
+    "sys_config": "参数配置",
+    "sys_oper_log": "操作日志",
+    "sys_login_log": "登录日志",
+    "sys_dict_type": "数据字典",
+    "biz_area": "桌台区域",
+    "biz_table": "桌台管理",
+    "biz_pay_method": "支付方式",
+    "biz_surcharge": "附加费规则",
+    "prod_category": "菜品分类",
+    "prod_dish": "菜品档案",
+    "prod_store_dish": "门店菜品",
+    "prod_combo": "套餐管理",
+    "prod_unit": "单位管理",
+    "mem_member": "会员列表",
+    "mem_type": "会员类型",
+    "mem_coupon": "优惠券",
+    "mem_coupon_template": "券模板",
+    "mem_recharge_rule": "充值规则",
+    "mkt_promotion": "促销活动",
+    "inv_material_type": "原料分类",
+    "inv_material": "原料档案",
+    "inv_warehouse": "仓库管理",
+    "inv_supplier": "供应商",
+    "inv_stock": "实时库存",
+    "inv_dish_recipe": "菜品配方",
+    "inv_bill": "库存单据",
+    "inv_bill_item": "单据明细",
+    "trade_credit_corp": "挂账企业",
+    "trade_credit_bill": "挂账单",
+    "dev_printer": "打印机",
+    "dev_device": "设备管理",
+    "dev_kds_config": "KDS 配置"
+  },
+  "labels": {
+    "id": "ID",
+    "tenantId": "租户",
+    "storeId": "门店",
+    "regionId": "区域",
+    "parentId": "上级",
+    "createdBy": "创建人",
+    "updatedBy": "更新人",
+    "createdAt": "创建时间",
+    "updatedAt": "更新时间",
+    "deletedFlag": "删除标记",
+    "remark": "备注",
+    "sort": "排序",
+    "status": "状态",
+    "name": "名称",
+    "code": "编码",
+    "phone": "电话",
+    "address": "地址",
+    "contactName": "联系人",
+    "contactPhone": "联系电话",
+    "areaCode": "区域编码",
+    "areaName": "区域名称",
+    "areaType": "区域类型",
+    "minCharge": "最低消费",
+    "tableCode": "桌台编号",
+    "tableName": "桌台名称",
+    "seatCount": "座位数",
+    "tableType": "桌台类型",
+    "categoryCode": "分类编码",
+    "categoryName": "分类名称",
+    "categoryType": "分类类型",
+    "dishCode": "菜品编码",
+    "dishName": "菜品名称",
+    "dishType": "菜品类型",
+    "salePrice": "售价",
+    "memberPrice": "会员价",
+    "costPrice": "成本价",
+    "kitchenType": "厨房档口",
+    "soldOut": "估清",
+    "saleStatus": "售卖状态",
+    "storeCode": "门店编码",
+    "storeName": "门店名称",
+    "storeType": "业态",
+    "businessMode": "经营模式",
+    "serviceMode": "点餐模式",
+    "regionCode": "区域编码",
+    "regionName": "区域名称",
+    "regionLevel": "层级",
+    "cardNo": "会员卡号",
+    "memberName": "会员姓名",
+    "levelId": "会员等级",
+    "balance": "储值余额",
+    "giftBalance": "赠送余额",
+    "points": "积分",
+    "totalConsume": "累计消费",
+    "visitCount": "消费次数",
+    "registerStoreId": "注册门店",
+    "typeCode": "类型编码",
+    "typeName": "类型名称",
+    "discountRate": "折扣率",
+    "couponCode": "券码",
+    "couponName": "券名称",
+    "couponType": "券类型",
+    "faceAmount": "面额",
+    "thresholdAmount": "门槛金额",
+    "startAt": "开始时间",
+    "endAt": "结束时间",
+    "usedAt": "使用时间",
+    "ruleName": "规则名称",
+    "rechargeAmount": "充值金额",
+    "giftAmount": "赠送金额",
+    "giftRatio": "赠送比例",
+    "promotionCode": "活动编码",
+    "promotionName": "活动名称",
+    "promotionType": "活动类型",
+    "materialCode": "原料编码",
+    "materialName": "原料名称",
+    "materialTypeId": "原料分类",
+    "unitId": "单位",
+    "safetyQty": "安全库存",
+    "warehouseCode": "仓库编码",
+    "warehouseName": "仓库名称",
+    "warehouseType": "仓库类型",
+    "supplierCode": "供应商编码",
+    "supplierName": "供应商名称",
+    "qty": "数量",
+    "amount": "金额",
+    "billNo": "单据号",
+    "billType": "单据类型",
+    "warehouseId": "仓库",
+    "targetWarehouseId": "目标仓库",
+    "supplierId": "供应商",
+    "totalQty": "总数量",
+    "totalAmount": "总金额",
+    "applyUserId": "制单人",
+    "auditUserId": "审核人",
+    "auditAt": "审核时间",
+    "corpCode": "企业编码",
+    "corpName": "企业名称",
+    "creditLimit": "授信额度",
+    "billAt": "挂账时间",
+    "settledAmount": "已结算",
+    "printerName": "打印机名称",
+    "printerType": "打印机类型",
+    "ip": "IP 地址",
+    "port": "端口",
+    "deviceName": "设备名称",
+    "deviceType": "设备类型",
+    "deviceSn": "设备序列号",
+    "lastOnlineAt": "最后在线",
+    "configKey": "参数键",
+    "configValue": "参数值",
+    "module": "模块",
+    "action": "操作",
+    "requestUri": "请求地址",
+    "httpMethod": "请求方式",
+    "username": "账号",
+    "success": "是否成功",
+    "failReason": "失败原因",
+    "dictCode": "字典编码",
+    "dictName": "字典名称",
+    "businessHours": "营业时间",
+    "province": "省",
+    "city": "市",
+    "district": "区",
+    "managerUserId": "店长"
+  },
+  "enums": {
+    "status": [
+      {"value": 0, "label": "停用"},
+      {"value": 1, "label": "正常"}
+    ],
+    "storeType": [
+      {"value": 1, "label": "正餐"},
+      {"value": 2, "label": "快餐"},
+      {"value": 3, "label": "火锅"},
+      {"value": 4, "label": "简餐"}
+    ],
+    "businessMode": [
+      {"value": 1, "label": "堂食"},
+      {"value": 2, "label": "外卖"},
+      {"value": 3, "label": "堂食+外卖"}
+    ],
+    "serviceMode": [
+      {"value": 1, "label": "先付"},
+      {"value": 2, "label": "后付"}
+    ],
+    "areaType": [
+      {"value": 1, "label": "大厅"},
+      {"value": 2, "label": "包间"},
+      {"value": 3, "label": "外摆"}
+    ],
+    "tableType": [
+      {"value": 1, "label": "普通桌"},
+      {"value": 2, "label": "包间"},
+      {"value": 3, "label": "外摆桌"}
+    ],
+    "categoryType": [
+      {"value": 1, "label": "菜品"},
+      {"value": 2, "label": "套餐"}
+    ],
+    "dishType": [
+      {"value": 1, "label": "单品"},
+      {"value": 2, "label": "套餐"}
+    ],
+    "payType": [
+      {"value": 1, "label": "现金"},
+      {"value": 2, "label": "微信"},
+      {"value": 3, "label": "支付宝"},
+      {"value": 4, "label": "银行卡"},
+      {"value": 5, "label": "会员储值"},
+      {"value": 6, "label": "企业挂账"}
+    ],
+    "regionLevel": [
+      {"value": 1, "label": "大区"},
+      {"value": 2, "label": "城市"},
+      {"value": 3, "label": "商圈"}
+    ],
+    "warehouseType": [
+      {"value": 1, "label": "主仓"},
+      {"value": 2, "label": "吧台仓"}
+    ],
+    "couponType": [
+      {"value": 1, "label": "满减券"},
+      {"value": 2, "label": "折扣券"}
+    ],
+    "giftBalanceUsable": [
+      {"value": 0, "label": "不可用"},
+      {"value": 1, "label": "可用"}
+    ],
+    "success": [
+      {"value": 0, "label": "失败"},
+      {"value": 1, "label": "成功"}
+    ],
+    "printerType": [
+      {"value": 1, "label": "前台小票"},
+      {"value": 2, "label": "后厨打印"}
+    ],
+    "billType": [
+      {"value": 1, "label": "盘点单"},
+      {"value": 2, "label": "采购单"},
+      {"value": 3, "label": "采购退货单"},
+      {"value": 4, "label": "调拨单"},
+      {"value": 5, "label": "领用单"},
+      {"value": 6, "label": "报损单"},
+      {"value": 7, "label": "调整单"},
+      {"value": 11, "label": "要货单"}
+    ]
+  },
+  "tableEnums": {
+    "inv_bill": {
+      "status": [
+        {"value": 1, "label": "待审核"},
+        {"value": 3, "label": "已执行"}
+      ]
+    },
+    "trade_credit_bill": {
+      "status": [
+        {"value": 1, "label": "待结算"},
+        {"value": 2, "label": "部分结算"},
+        {"value": 3, "label": "已结清"}
+      ]
+    },
+    "mem_coupon": {
+      "status": [
+        {"value": 0, "label": "未使用"},
+        {"value": 1, "label": "已使用"},
+        {"value": 2, "label": "已过期"}
+      ]
+    },
+    "mkt_promotion": {
+      "status": [
+        {"value": 0, "label": "停用"},
+        {"value": 1, "label": "进行中"},
+        {"value": 2, "label": "已结束"}
+      ],
+      "promotionType": [
+        {"value": 1, "label": "折扣"},
+        {"value": 2, "label": "时段折扣"},
+        {"value": 3, "label": "满减"},
+        {"value": 4, "label": "充值赠送"}
+      ]
+    },
+    "inv_material": {"status": [{"value": 0, "label": "停用"}, {"value": 1, "label": "在用"}]},
+    "prod_dish": {"status": [{"value": 0, "label": "停售"}, {"value": 1, "label": "在售"}]},
+    "prod_store_dish": {
+      "saleStatus": [{"value": 0, "label": "停售"}, {"value": 1, "label": "在售"}],
+      "soldOut": [{"value": 0, "label": "否"}, {"value": 1, "label": "是"}]
+    },
+    "dev_device": {"status": [{"value": 0, "label": "离线"}, {"value": 1, "label": "在线"}]},
+    "mem_member": {"status": [{"value": 0, "label": "冻结"}, {"value": 1, "label": "正常"}]},
+    "sys_store": {
+      "status": [{"value": 0, "label": "筹备"}, {"value": 1, "label": "营业中"}, {"value": 2, "label": "停业"}, {"value": 3, "label": "闭店"}]
+    }
+  },
+  "refs": {
+    "storeId": "sys_store",
+    "regionId": "sys_region",
+    "areaId": "biz_area",
+    "tableId": "biz_table",
+    "categoryId": "prod_category",
+    "dishId": "prod_dish",
+    "unitId": "prod_unit",
+    "memberId": "mem_member",
+    "levelId": "mem_type",
+    "warehouseId": "inv_warehouse",
+    "targetWarehouseId": "inv_warehouse",
+    "supplierId": "inv_supplier",
+    "materialId": "inv_material",
+    "materialTypeId": "inv_material_type",
+    "corpId": "trade_credit_corp",
+    "orderId": "trade_order",
+    "roleId": "sys_role",
+    "userId": "sys_user"
+  },
+  "readOnly": {
+    "sys_oper_log": true,
+    "sys_login_log": true,
+    "inv_stock": true,
+    "biz_area": true,
+    "biz_table": true,
+    "prod_category": true,
+    "prod_dish": true
+  },
+  "readOnlyFields": {
+    "id": true,
+    "tenantId": true,
+    "createdBy": true,
+    "updatedBy": true,
+    "createdAt": true,
+    "updatedAt": true,
+    "deletedFlag": true
+  }
+}
