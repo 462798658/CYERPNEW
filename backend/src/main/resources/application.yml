@@ -23,10 +23,11 @@ spring:
       write-dates-as-timestamps: false
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 8MB
+      max-file-size: 52MB
+      max-request-size: 60MB
 
 app:
+  upload-dir: ./data/uploads
   jwt:
     secret: chainpos-demo-secret-please-change-in-production-2026
     expire-hours: 24

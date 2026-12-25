@@ -363,7 +363,8 @@
     "inv_stock": true,
     "biz_area": true,
     "biz_table": true,
-    "prod_category": true
+    "prod_category": true,
+    "prod_dish": true
   },
   "readOnlyFields": {
     "id": true,

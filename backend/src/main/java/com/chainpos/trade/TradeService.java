@@ -144,14 +144,67 @@ public class TradeService {
             }
         }
         List<Map<String, Object>> dishes = jdbc.queryForList("""
-                SELECT d.id, d.dish_name, d.dish_code, d.category_id, d.dish_type, d.sold_out,
+                SELECT d.id, d.dish_name, d.dish_code, d.pinyin_code, d.category_id, d.dish_type, d.sold_out,
+                       d.image_url, d.description, d.min_qty, d.step_qty, d.order_limit_qty,
+                       d.attr_market_price, d.attr_weigh, d.attr_discountable, d.attr_giftable,
+                       d.attr_points, d.attr_stock, d.attr_service_fee, d.attr_multi_eat,
                        COALESCE(NULLIF(sd.sale_price,0), d.sale_price) AS price,
                        COALESCE(NULLIF(sd.member_price,0), d.member_price) AS member_price,
+                       COALESCE(NULLIF(sd.member_price2,0), d.member_price2) AS member_price2,
+                       COALESCE(NULLIF(sd.member_price3,0), d.member_price3) AS member_price3,
                        sd.sold_out AS store_sold_out
                 FROM prod_store_dish sd JOIN prod_dish d ON d.id = sd.dish_id
-                WHERE sd.store_id = ? AND sd.sale_status = 1 AND d.status = 1
+                WHERE sd.store_id = ? AND sd.sale_status = 1 AND d.status = 1 AND d.deleted_flag = 0
                 ORDER BY d.sort, d.id
                 """, sid);
+        Map<Long, List<Map<String, Object>>> specMap = new HashMap<>();
+        for (Map<String, Object> s : jdbc.queryForList("""
+                SELECT dish_id, spec_name, default_qty, price, member_price1, member_price2, member_price3, status
+                FROM prod_dish_spec WHERE tenant_id = ? ORDER BY dish_id, sort, id
+                """, Ctx.tenantId())) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("specName", s.get("spec_name"));
+            m.put("defaultQty", s.get("default_qty"));
+            m.put("price", s.get("price"));
+            m.put("memberPrice1", s.get("member_price1"));
+            m.put("memberPrice2", s.get("member_price2"));
+            m.put("memberPrice3", s.get("member_price3"));
+            m.put("status", SqlUtil.intOf(s.get("status"), 1));
+            specMap.computeIfAbsent(SqlUtil.longOf(s.get("dish_id")), k -> new ArrayList<>()).add(m);
+        }
+        Map<Long, List<Map<String, Object>>> practiceMap = new HashMap<>();
+        Map<Long, Map<String, Object>> groupMap = new HashMap<>();
+        for (Map<String, Object> p : jdbc.queryForList("""
+                SELECT g.id AS group_id, g.dish_id, g.group_name, g.required_flag, g.max_select,
+                       i.practice_name, i.add_type, i.add_amount, i.is_default
+                FROM prod_dish_practice_group g
+                LEFT JOIN prod_dish_practice_item i ON i.group_id = g.id
+                WHERE g.tenant_id = ?
+                ORDER BY g.dish_id, g.sort, g.id, i.sort, i.id
+                """, Ctx.tenantId())) {
+            long gid = SqlUtil.longOf(p.get("group_id"));
+            Map<String, Object> group = groupMap.get(gid);
+            if (group == null) {
+                group = new LinkedHashMap<>();
+                group.put("groupName", p.get("group_name"));
+                group.put("required", SqlUtil.intOf(p.get("required_flag"), 0) == 1);
+                group.put("maxSelect", SqlUtil.intOf(p.get("max_select"), 0));
+                group.put("items", new ArrayList<Map<String, Object>>());
+                groupMap.put(gid, group);
+                practiceMap.computeIfAbsent(SqlUtil.longOf(p.get("dish_id")), k -> new ArrayList<>()).add(group);
+            }
+            if (p.get("practice_name") != null) {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> items = (List<Map<String, Object>>) group.get("items");
+                Map<String, Object> im = new LinkedHashMap<>();
+                im.put("practiceName", p.get("practice_name"));
+                im.put("addType", SqlUtil.intOf(p.get("add_type"), 0));
+                im.put("addAmount", p.get("add_amount"));
+                im.put("isDefault", SqlUtil.intOf(p.get("is_default"), 0) == 1);
+                items.add(im);
+            }
+        }
+
         List<Map<String, Object>> cats = new ArrayList<>();
         for (Map<String, Object> c : categoryRows) {
             if (!allowedCategoryIds.contains(SqlUtil.longOf(c.get("id")))) continue;
@@ -168,10 +221,30 @@ public class TradeService {
             m.put("id", SqlUtil.longOf(d.get("id")));
             m.put("name", d.get("dish_name"));
             m.put("dishCode", d.get("dish_code"));
+            m.put("pinyinCode", d.get("pinyin_code"));
             m.put("price", d.get("price"));
             m.put("memberPrice", d.get("member_price"));
+            m.put("memberPrice2", d.get("member_price2"));
+            m.put("memberPrice3", d.get("member_price3"));
             m.put("categoryId", SqlUtil.longOf(d.get("category_id")));
             m.put("dishType", SqlUtil.intOf(d.get("dish_type"), 1));
+            m.put("imageUrl", d.get("image_url"));
+            m.put("description", d.get("description"));
+            m.put("minQty", d.get("min_qty"));
+            m.put("stepQty", d.get("step_qty"));
+            m.put("orderLimitQty", SqlUtil.intOf(d.get("order_limit_qty"), 0));
+            m.put("marketPrice", SqlUtil.intOf(d.get("attr_market_price"), 0) == 1);
+            m.put("weigh", SqlUtil.intOf(d.get("attr_weigh"), 0) == 1);
+            Map<String, Object> attrs = new LinkedHashMap<>();
+            attrs.put("discountable", SqlUtil.intOf(d.get("attr_discountable"), 1) == 1);
+            attrs.put("giftable", SqlUtil.intOf(d.get("attr_giftable"), 0) == 1);
+            attrs.put("points", SqlUtil.intOf(d.get("attr_points"), 1) == 1);
+            attrs.put("stock", SqlUtil.intOf(d.get("attr_stock"), 1) == 1);
+            attrs.put("serviceFee", SqlUtil.intOf(d.get("attr_service_fee"), 0) == 1);
+            attrs.put("multiEat", SqlUtil.intOf(d.get("attr_multi_eat"), 0) == 1);
+            m.put("attrs", attrs);
+            m.put("specs", specMap.getOrDefault(SqlUtil.longOf(d.get("id")), List.of()));
+            m.put("practiceGroups", practiceMap.getOrDefault(SqlUtil.longOf(d.get("id")), List.of()));
             m.put("soldOut", SqlUtil.intOf(d.get("sold_out"), 0));
             m.put("storeSoldOut", SqlUtil.intOf(d.get("store_sold_out"), 0));
             ds.add(m);

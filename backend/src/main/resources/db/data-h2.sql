@@ -105,6 +105,72 @@ INSERT INTO prod_dish (id, tenant_id, category_id, dish_code, dish_name, dish_ty
 (8105, 1002, 2006, 'H005', '虾滑', 1, 38.00, 35.00, 18.0000, 4001, '火锅', 5),
 (8106, 1002, 2004, 'H006', '酸梅汤', 1, 8.00, 8.00, 2.4000, 4003, '饮品', 6);
 
+UPDATE prod_dish SET pinyin_code = 'gbjd', unit_name = '份', member_price2 = 33.00, member_price3 = 30.00,
+                     description = '花生鸡丁，微辣鲜香', attr_recommend = 1 WHERE id = 8001;
+UPDATE prod_dish SET pinyin_code = 'yxrs', unit_name = '份', member_price2 = 27.00, member_price3 = 25.00,
+                     description = '经典川味，酸甜微辣' WHERE id = 8002;
+UPDATE prod_dish SET pinyin_code = 'mpdf', unit_name = '份', member_price2 = 22.00, member_price3 = 20.00 WHERE id = 8003;
+UPDATE prod_dish SET pinyin_code = 'hsr', unit_name = '份', member_price2 = 50.00, member_price3 = 46.00,
+                     attr_recommend = 1 WHERE id = 8004;
+UPDATE prod_dish SET pinyin_code = 'phg', unit_name = '份', member_price2 = 14.00, member_price3 = 12.00 WHERE id = 8005;
+UPDATE prod_dish SET pinyin_code = 'ksj', unit_name = '份', member_price2 = 30.00, member_price3 = 28.00 WHERE id = 8006;
+UPDATE prod_dish SET pinyin_code = 'mf', unit_name = '碗', member_price2 = 3.00, member_price3 = 3.00 WHERE id = 8007;
+UPDATE prod_dish SET pinyin_code = 'dcf', unit_name = '份', member_price2 = 15.00, member_price3 = 13.00 WHERE id = 8008;
+UPDATE prod_dish SET pinyin_code = 'kl', unit_name = '杯', member_price2 = 6.00, member_price3 = 6.00 WHERE id = 8009;
+UPDATE prod_dish SET pinyin_code = 'smt', unit_name = '杯', member_price2 = 7.00, member_price3 = 6.00 WHERE id = 8010;
+UPDATE prod_dish SET pinyin_code = 'srct', unit_name = '份', member_price2 = 110.00, member_price3 = 100.00 WHERE id = 8011;
+UPDATE prod_dish SET pinyin_code = 'lbme', unit_name = '份', member_price2 = 15.00, member_price3 = 13.00 WHERE id = 8012;
+UPDATE prod_dish SET pinyin_code = 'mlygd', unit_name = '锅', member_price2 = 52.00, member_price3 = 50.00 WHERE id = 8101;
+UPDATE prod_dish SET pinyin_code = 'yyg', unit_name = '锅', member_price2 = 44.00, member_price3 = 42.00 WHERE id = 8102;
+UPDATE prod_dish SET pinyin_code = 'jpfn', unit_name = '份', member_price2 = 42.00, member_price3 = 40.00 WHERE id = 8103;
+UPDATE prod_dish SET pinyin_code = 'md', unit_name = '份', member_price2 = 36.00, member_price3 = 34.00 WHERE id = 8104;
+UPDATE prod_dish SET pinyin_code = 'xh', unit_name = '份', member_price2 = 33.00, member_price3 = 30.00 WHERE id = 8105;
+UPDATE prod_dish SET pinyin_code = 'smt', unit_name = '杯', member_price2 = 8.00, member_price3 = 8.00 WHERE id = 8106;
+
+INSERT INTO prod_spec_dict (id, tenant_id, spec_name, sort) VALUES
+(4101, 1001, '大份', 1), (4102, 1001, '中份', 2), (4103, 1001, '小份', 3), (4104, 1001, '半份', 4),
+(4111, 1002, '大锅', 1), (4112, 1002, '小锅', 2);
+
+INSERT INTO prod_practice (id, tenant_id, practice_category, practice_name, add_type, add_amount, sort) VALUES
+(4201, 1001, '辣度', '不辣', 0, 0, 1),
+(4202, 1001, '辣度', '微辣', 0, 0, 2),
+(4203, 1001, '辣度', '中辣', 0, 0, 3),
+(4204, 1001, '辣度', '超辣', 0, 0, 4),
+(4205, 1001, '做法', '少油', 0, 0, 1),
+(4206, 1001, '做法', '免葱', 0, 0, 2),
+(4207, 1001, '做法', '加辣', 1, 1.00, 3),
+(4208, 1001, '锅底', '清汤锅底', 1, 6.00, 1),
+(4209, 1001, '锅底', '鸳鸯锅底', 1, 8.00, 2),
+(4210, 1001, '加料', '加花生', 1, 2.00, 1),
+(4211, 1002, '锅底', '麻辣锅底', 0, 0, 1),
+(4212, 1002, '锅底', '清汤锅底', 0, 0, 2);
+
+INSERT INTO prod_dish_practice_group (id, tenant_id, dish_id, group_name, required_flag, max_select, sort) VALUES
+(50001, 1001, 8001, '辣度', 1, 1, 1),
+(50002, 1001, 8001, '做法', 0, 2, 2),
+(50011, 1001, 8008, '做法', 0, 1, 1),
+(50021, 1002, 8101, '锅底', 1, 1, 1);
+
+INSERT INTO prod_dish_practice_item (id, tenant_id, group_id, practice_id, practice_name, add_type, add_amount, is_default, sort) VALUES
+(51001, 1001, 50001, 4201, '不辣', 0, 0, 0, 1),
+(51002, 1001, 50001, 4202, '微辣', 0, 0, 1, 2),
+(51003, 1001, 50001, 4204, '超辣', 0, 0, 0, 3),
+(51004, 1001, 50002, 4205, '少油', 0, 0, 0, 1),
+(51005, 1001, 50002, 4206, '免葱', 0, 0, 0, 2),
+(51006, 1001, 50002, 4210, '加花生', 1, 2.00, 0, 3),
+(51011, 1001, 50011, 4205, '少油', 0, 0, 0, 1),
+(51012, 1001, 50011, 4206, '免葱', 0, 0, 0, 2),
+(51021, 1002, 50021, 4211, '麻辣锅底', 0, 0, 1, 1),
+(51022, 1002, 50021, 4212, '清汤锅底', 0, 0, 0, 2);
+
+INSERT INTO prod_dish_spec (id, tenant_id, dish_id, spec_id, spec_name, default_qty, price, member_price1, member_price2, member_price3, status, sort) VALUES
+(52001, 1001, 8001, 4101, '大份', 1, 48.00, 45.00, 43.00, 40.00, 1, 1),
+(52002, 1001, 8001, 4103, '小份', 1, 28.00, 26.00, 24.00, 22.00, 1, 2),
+(52003, 1001, 8004, 4101, '大份', 1, 68.00, 64.00, 60.00, 56.00, 1, 1),
+(52004, 1001, 8004, 4103, '小份', 1, 38.00, 35.00, 33.00, 30.00, 1, 2),
+(52005, 1001, 8008, 4102, '中份', 1, 18.00, 16.00, 15.00, 13.00, 1, 1),
+(52006, 1001, 8008, 4104, '半份', 1, 10.00, 9.00, 8.00, 7.00, 1, 2);
+
 INSERT INTO prod_store_dish (id, tenant_id, store_id, dish_id, sale_price, member_price, sale_status, sold_out)
 SELECT 30000 + id, tenant_id, 101, id, sale_price, member_price, 1, 0 FROM prod_dish WHERE tenant_id = 1001;
 INSERT INTO prod_store_dish (id, tenant_id, store_id, dish_id, sale_price, member_price, sale_status, sold_out)
@@ -115,6 +181,26 @@ INSERT INTO prod_store_dish (id, tenant_id, store_id, dish_id, sale_price, membe
 SELECT 33000 + id, tenant_id, 201, id, sale_price, member_price, 1, 0 FROM prod_dish WHERE tenant_id = 1002;
 INSERT INTO prod_store_dish (id, tenant_id, store_id, dish_id, sale_price, member_price, sale_status, sold_out)
 SELECT 34000 + id, tenant_id, 202, id, sale_price, member_price, 1, 0 FROM prod_dish WHERE tenant_id = 1002;
+
+UPDATE prod_dish SET image_url = '/api/files/dish/D001.png', banner_image_url = '/api/files/dish/D001-banner.png' WHERE id = 8001;
+UPDATE prod_dish SET image_url = '/api/files/dish/D002.png', banner_image_url = '/api/files/dish/D002-banner.png' WHERE id = 8002;
+UPDATE prod_dish SET image_url = '/api/files/dish/D004.png', banner_image_url = '/api/files/dish/D004-banner.png',
+                     hq_locked = 1 WHERE id = 8004;
+UPDATE prod_dish SET image_url = '/api/files/dish/D005.png', banner_image_url = '/api/files/dish/D005-banner.png' WHERE id = 8005;
+UPDATE prod_dish SET image_url = '/api/files/dish/D006.png', banner_image_url = '/api/files/dish/D006-banner.png' WHERE id = 8006;
+UPDATE prod_dish SET image_url = '/api/files/dish/D008.png', banner_image_url = '/api/files/dish/D008-banner.png' WHERE id = 8008;
+UPDATE prod_dish SET image_url = '/api/files/dish/D009.png', banner_image_url = '/api/files/dish/D009-banner.png' WHERE id = 8009;
+UPDATE prod_dish SET image_url = '/api/files/dish/D011.png', banner_image_url = '/api/files/dish/D011-banner.png' WHERE id = 8011;
+UPDATE prod_dish SET image_url = '/api/files/dish/H001.png', banner_image_url = '/api/files/dish/H001-banner.png' WHERE id = 8101;
+
+INSERT INTO prod_dish (id, tenant_id, store_id, category_id, dish_code, dish_name, pinyin_code, dish_type,
+                       sale_price, member_price, member_price2, member_price3, cost_price, unit_id, unit_name,
+                       description, min_qty, step_qty, attr_recommend, status, sort)
+VALUES (8021, 1001, 101, 2004, 'S001', '门店特调柠檬茶', 'mdtlnmc', 1, 12.00, 11.00, 11.00, 10.00, 3.2000, 4003, '杯',
+        '本店现制，冰爽解腻', 1, 1, 1, 1, 13);
+
+INSERT INTO prod_store_dish (id, tenant_id, store_id, dish_id, sale_price, member_price, sale_status, sold_out)
+VALUES (39901, 1001, 101, 8021, 12.00, 11.00, 1, 0);
 
 INSERT INTO mem_type (id, tenant_id, type_code, type_name, discount_rate) VALUES
 (9101, 1001, 'NORMAL', '普通会员', 1.0000),

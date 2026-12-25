@@ -354,14 +354,54 @@ CREATE INDEX IF NOT EXISTS idx_prod_category_tenant ON prod_category (tenant_id,
 CREATE TABLE IF NOT EXISTS prod_dish (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
   category_id BIGINT DEFAULT 0,
   dish_code VARCHAR(32) NOT NULL,
   dish_name VARCHAR(100) NOT NULL,
+  pinyin_code VARCHAR(20) DEFAULT '',
   dish_type TINYINT DEFAULT 1,
   sale_price DECIMAL(12,2) DEFAULT 0,
   member_price DECIMAL(12,2) DEFAULT 0,
+  member_price2 DECIMAL(12,2) DEFAULT 0,
+  member_price3 DECIMAL(12,2) DEFAULT 0,
   cost_price DECIMAL(12,4) DEFAULT 0,
   unit_id BIGINT DEFAULT 0,
+  unit_name VARCHAR(32) DEFAULT '',
+  barcode VARCHAR(32) DEFAULT '',
+  description VARCHAR(50) DEFAULT '',
+  min_qty DECIMAL(10,2) DEFAULT 1,
+  step_qty DECIMAL(10,2) DEFAULT 1,
+  order_limit_qty INT DEFAULT 0,
+  commission_type TINYINT DEFAULT 0,
+  commission_value DECIMAL(12,2) DEFAULT 0,
+  plan_id BIGINT DEFAULT 0,
+  pack_fee_type TINYINT DEFAULT 1,
+  finance_category VARCHAR(64) DEFAULT '',
+  image_url VARCHAR(255) DEFAULT '',
+  banner_image_url VARCHAR(255) DEFAULT '',
+  channel_pos TINYINT DEFAULT 1,
+  channel_scan TINYINT DEFAULT 1,
+  channel_pad TINYINT DEFAULT 1,
+  channel_staff TINYINT DEFAULT 1,
+  attr_discountable TINYINT DEFAULT 1,
+  attr_kitchen_print TINYINT DEFAULT 1,
+  attr_label_print TINYINT DEFAULT 1,
+  attr_points TINYINT DEFAULT 1,
+  attr_min_charge TINYINT DEFAULT 1,
+  attr_giftable TINYINT DEFAULT 1,
+  attr_market_price TINYINT DEFAULT 0,
+  attr_stock TINYINT DEFAULT 1,
+  attr_scan_dine_in TINYINT DEFAULT 0,
+  attr_recommend TINYINT DEFAULT 0,
+  attr_weigh TINYINT DEFAULT 0,
+  attr_direct_sale TINYINT DEFAULT 0,
+  attr_service_fee TINYINT DEFAULT 0,
+  attr_multi_eat TINYINT DEFAULT 0,
+  attr_gift_pay TINYINT DEFAULT 1,
+  sale_date_type TINYINT DEFAULT 0,
+  sale_start TIMESTAMP NULL,
+  sale_end TIMESTAMP NULL,
+  hq_locked TINYINT DEFAULT 0,
   kitchen_type VARCHAR(32) DEFAULT '',
   sold_out TINYINT DEFAULT 0,
   status TINYINT DEFAULT 1,
@@ -372,6 +412,82 @@ CREATE TABLE IF NOT EXISTS prod_dish (
   deleted_flag TINYINT DEFAULT 0
 );
 
+CREATE INDEX IF NOT EXISTS idx_prod_dish_store ON prod_dish (tenant_id, store_id, category_id, status, sort);
+CREATE INDEX IF NOT EXISTS idx_prod_dish_code ON prod_dish (tenant_id, store_id, dish_code);
+
+CREATE TABLE IF NOT EXISTS prod_spec_dict (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  spec_name VARCHAR(32) NOT NULL,
+  sort INT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_prod_spec_dict ON prod_spec_dict (tenant_id, status, sort);
+
+CREATE TABLE IF NOT EXISTS prod_practice (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  practice_category VARCHAR(32) DEFAULT '',
+  practice_name VARCHAR(32) NOT NULL,
+  add_type TINYINT DEFAULT 0,
+  add_amount DECIMAL(12,2) DEFAULT 0,
+  sort INT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_prod_practice ON prod_practice (tenant_id, status, sort);
+
+CREATE TABLE IF NOT EXISTS prod_dish_practice_group (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  dish_id BIGINT NOT NULL,
+  group_name VARCHAR(32) NOT NULL,
+  required_flag TINYINT DEFAULT 0,
+  max_select INT DEFAULT 0,
+  sort INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_dish_practice_group ON prod_dish_practice_group (tenant_id, dish_id, sort);
+
+CREATE TABLE IF NOT EXISTS prod_dish_practice_item (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  group_id BIGINT NOT NULL,
+  practice_id BIGINT DEFAULT 0,
+  practice_name VARCHAR(32) NOT NULL,
+  add_type TINYINT DEFAULT 0,
+  add_amount DECIMAL(12,2) DEFAULT 0,
+  is_default TINYINT DEFAULT 0,
+  sort INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_dish_practice_item ON prod_dish_practice_item (tenant_id, group_id, sort);
+
+CREATE TABLE IF NOT EXISTS prod_dish_spec (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  dish_id BIGINT NOT NULL,
+  spec_id BIGINT DEFAULT 0,
+  spec_name VARCHAR(32) NOT NULL,
+  default_qty DECIMAL(10,2) DEFAULT 1,
+  price DECIMAL(12,2) DEFAULT 0,
+  member_price1 DECIMAL(12,2) DEFAULT 0,
+  member_price2 DECIMAL(12,2) DEFAULT 0,
+  member_price3 DECIMAL(12,2) DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  sort INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_dish_spec ON prod_dish_spec (tenant_id, dish_id, sort);
+
 CREATE TABLE IF NOT EXISTS prod_store_dish (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
@@ -379,6 +495,8 @@ CREATE TABLE IF NOT EXISTS prod_store_dish (
   dish_id BIGINT NOT NULL,
   sale_price DECIMAL(12,2) DEFAULT 0,
   member_price DECIMAL(12,2) DEFAULT 0,
+  member_price2 DECIMAL(12,2) DEFAULT 0,
+  member_price3 DECIMAL(12,2) DEFAULT 0,
   sale_status TINYINT DEFAULT 1,
   sold_out TINYINT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
