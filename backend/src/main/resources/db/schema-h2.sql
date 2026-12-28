@@ -427,20 +427,47 @@ CREATE TABLE IF NOT EXISTS prod_spec_dict (
 
 CREATE INDEX IF NOT EXISTS idx_prod_spec_dict ON prod_spec_dict (tenant_id, status, sort);
 
+CREATE TABLE IF NOT EXISTS prod_practice_group (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  group_name VARCHAR(20) NOT NULL,
+  allow_modify_qty TINYINT DEFAULT 0,
+  sort INT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_prod_practice_group ON prod_practice_group (tenant_id, store_id, status, sort);
+
 CREATE TABLE IF NOT EXISTS prod_practice (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  group_id BIGINT DEFAULT 0,
   practice_category VARCHAR(32) DEFAULT '',
   practice_name VARCHAR(32) NOT NULL,
   add_type TINYINT DEFAULT 0,
   add_amount DECIMAL(12,2) DEFAULT 0,
+  pos_code VARCHAR(32) DEFAULT '',
+  group_sort INT DEFAULT 0,
+  global_sort INT DEFAULT 0,
   sort INT DEFAULT 0,
   status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_prod_practice ON prod_practice (tenant_id, status, sort);
+CREATE INDEX IF NOT EXISTS idx_prod_practice_group_sort ON prod_practice (tenant_id, group_id, status, group_sort);
+CREATE INDEX IF NOT EXISTS idx_prod_practice_pos ON prod_practice (tenant_id, pos_code);
 
 CREATE TABLE IF NOT EXISTS prod_dish_practice_group (
   id BIGINT PRIMARY KEY,

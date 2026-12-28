@@ -20,6 +20,7 @@ import StoreTables from '@/views/StoreTables.vue'
 import StoreCategories from '@/views/StoreCategories.vue'
 import DishList from '@/views/DishList.vue'
 import ComboList from '@/views/ComboList.vue'
+import PracticeList from '@/views/PracticeList.vue'
 import { useUserStore, type MenuNode } from '@/stores/user'
 
 const router = createRouter({
@@ -47,6 +48,7 @@ function resolveComponent(component: string): { comp: any; props: any } {
   if (component === 'store-categories') return { comp: StoreCategories, props: {} }
   if (component === 'store-dishes') return { comp: DishList, props: {} }
   if (component === 'store-combos') return { comp: ComboList, props: {} }
+  if (component === 'store-practices') return { comp: PracticeList, props: {} }
   if (component === 'stores') return { comp: CrudPage, props: { resource: 'sys_store', filters: {} } }
   if (component.startsWith('report:')) {
     return { comp: ReportPage, props: { code: component.slice(7) } }

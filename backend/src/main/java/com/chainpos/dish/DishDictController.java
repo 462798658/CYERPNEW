@@ -31,39 +31,59 @@ public class DishDictController {
     public Result<Map<String, Object>> practices(@RequestParam(required = false) String category,
                                                  @RequestParam(required = false) String keyword) {
         StringBuilder sql = new StringBuilder("""
-                SELECT id, practice_category, practice_name, add_type, add_amount
-                FROM prod_practice WHERE tenant_id = ? AND deleted_flag = 0
+                SELECT p.id, p.group_id, p.practice_category, p.practice_name, p.add_type, p.add_amount, p.pos_code,
+                       g.group_name
+                FROM prod_practice p
+                LEFT JOIN prod_practice_group g ON g.id = p.group_id AND g.tenant_id = p.tenant_id
+                WHERE p.tenant_id = ? AND p.deleted_flag = 0 AND p.status = 1
+                  AND (p.group_id = 0 OR (g.deleted_flag = 0 AND g.status = 1))
                 """);
         List<Object> args = new ArrayList<>();
         args.add(Ctx.tenantId());
+        if (Ctx.user() != null && Ctx.user().isStoreScoped()) {
+            sql.append(" AND p.store_id IN (0, ?)");
+            args.add(Ctx.currentStoreId());
+        }
         String cat = category == null ? "" : category.trim();
         if (!cat.isEmpty() && !"全部".equals(cat)) {
-            sql.append(" AND practice_category = ?");
+            sql.append(" AND g.group_name = ?");
             args.add(cat);
         }
         String kw = keyword == null ? "" : keyword.trim();
         if (!kw.isEmpty()) {
-            sql.append(" AND practice_name LIKE ?");
+            sql.append(" AND (p.practice_name LIKE ? OR p.pos_code LIKE ?)");
+            args.add("%" + kw + "%");
             args.add("%" + kw + "%");
         }
-        sql.append(" ORDER BY sort, id");
+        sql.append(" ORDER BY g.sort, p.group_sort, p.id");
         List<Map<String, Object>> rows = jdbc.queryForList(sql.toString(), args.toArray());
         List<Map<String, Object>> records = new ArrayList<>();
         for (Map<String, Object> r : rows) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", SqlUtil.longOf(r.get("id")));
-            m.put("category", r.get("practice_category"));
+            m.put("category", SqlUtil.str(r.get("group_name")).isEmpty()
+                    ? r.get("practice_category") : r.get("group_name"));
+            m.put("groupId", SqlUtil.longOf(r.get("group_id")));
             m.put("practiceName", r.get("practice_name"));
             m.put("addType", SqlUtil.intOf(r.get("add_type"), 0));
             m.put("addAmount", r.get("add_amount"));
+            m.put("posCode", SqlUtil.str(r.get("pos_code")));
             records.add(m);
         }
         Set<String> categories = new LinkedHashSet<>();
-        for (Map<String, Object> r : jdbc.queryForList("""
-                SELECT DISTINCT practice_category FROM prod_practice
-                WHERE tenant_id = ? AND deleted_flag = 0 ORDER BY practice_category
-                """, Ctx.tenantId())) {
-            String name = SqlUtil.str(r.get("practice_category"));
+        StringBuilder catSql = new StringBuilder("""
+                SELECT g.group_name FROM prod_practice_group g
+                WHERE g.tenant_id = ? AND g.deleted_flag = 0 AND g.status = 1
+                """);
+        List<Object> catArgs = new ArrayList<>();
+        catArgs.add(Ctx.tenantId());
+        if (Ctx.user() != null && Ctx.user().isStoreScoped()) {
+            catSql.append(" AND g.store_id IN (0, ?)");
+            catArgs.add(Ctx.currentStoreId());
+        }
+        catSql.append(" ORDER BY g.sort, g.id");
+        for (Map<String, Object> r : jdbc.queryForList(catSql.toString(), catArgs.toArray())) {
+            String name = SqlUtil.str(r.get("group_name"));
             if (!name.isEmpty()) categories.add(name);
         }
         Map<String, Object> out = new LinkedHashMap<>();
