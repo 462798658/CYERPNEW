@@ -426,14 +426,19 @@ CREATE INDEX IF NOT EXISTS idx_prod_dish_code ON prod_dish (tenant_id, store_id,
 CREATE TABLE IF NOT EXISTS prod_spec_dict (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
-  spec_name VARCHAR(32) NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  spec_name VARCHAR(20) NOT NULL,
   sort INT DEFAULT 0,
   status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
 
-CREATE INDEX IF NOT EXISTS idx_prod_spec_dict ON prod_spec_dict (tenant_id, status, sort);
+CREATE INDEX IF NOT EXISTS idx_prod_spec_dict ON prod_spec_dict (tenant_id, store_id, status, sort);
+CREATE INDEX IF NOT EXISTS idx_prod_spec_dict_name ON prod_spec_dict (tenant_id, store_id, spec_name);
 
 CREATE TABLE IF NOT EXISTS prod_practice_group (
   id BIGINT PRIMARY KEY,

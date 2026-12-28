@@ -252,7 +252,7 @@ public class UnitService {
             }
         }
         if (!blocked.isEmpty()) {
-            throw new BizException("以下单位" + String.join("、", blocked) + "，无法删除，请改为停用");
+            throw new BizException("以下单位无法删除，请改为停用：" + String.join("、", blocked));
         }
         for (Long id : deletable) {
             jdbc.update("UPDATE prod_unit SET deleted_flag = 1, updated_by = ?, updated_at = CURRENT_TIMESTAMP "

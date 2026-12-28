@@ -1289,6 +1289,7 @@ public class DishService {
         int sort = 1;
         int defaults = 0;
         List<Object[]> batch = new ArrayList<>();
+        Map<String, Long> specIdByName = specIdsByName();
         for (Object ro : rows) {
             if (!(ro instanceof Map<?, ?> row)) continue;
             String specName = SqlUtil.str(row.get("specName"));
@@ -1298,7 +1299,9 @@ public class DishService {
             BigDecimal defaultQty = SqlUtil.dec(row.get("defaultQty"), BigDecimal.ZERO);
             if (defaultQty == null || defaultQty.compareTo(BigDecimal.ZERO) < 0) defaultQty = BigDecimal.ZERO;
             if (defaultQty.compareTo(BigDecimal.ZERO) > 0) defaults++;
-            batch.add(new Object[]{idGen.next(), Ctx.tenantId(), dishId, SqlUtil.longOf(row.get("specId")),
+            long specId = SqlUtil.longOf(row.get("specId"));
+            if (specId <= 0) specId = specIdByName.getOrDefault(specName, 0L);
+            batch.add(new Object[]{idGen.next(), Ctx.tenantId(), dishId, specId,
                     specName, defaultQty, price, money(row.get("memberPrice1"), BigDecimal.ZERO),
                     money(row.get("memberPrice2"), BigDecimal.ZERO), money(row.get("memberPrice3"), BigDecimal.ZERO),
                     SqlUtil.intOf(row.get("status"), 1) == 1 ? 1 : 0, sort++});
@@ -1311,6 +1314,21 @@ public class DishService {
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
                     """, b);
         }
+    }
+
+    /** 规格名称 → 规格字典 ID，供菜品多规格回填 spec_id（含停用项，保证历史配置可追溯） */
+    private Map<String, Long> specIdsByName() {
+        Map<String, Long> map = new LinkedHashMap<>();
+        String sql = """
+                SELECT id, spec_name FROM prod_spec_dict
+                WHERE tenant_id = ? AND deleted_flag = 0 AND store_id IN (0, ?)
+                ORDER BY store_id DESC, id
+                """;
+        long storeId = Ctx.currentStoreId();
+        for (Map<String, Object> r : jdbc.queryForList(sql, Ctx.tenantId(), Math.max(storeId, 0))) {
+            map.putIfAbsent(SqlUtil.str(r.get("spec_name")), SqlUtil.longOf(r.get("id")));
+        }
+        return map;
     }
 
     private List<Map<String, Object>> practiceGroups(long dishId) {

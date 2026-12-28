@@ -132,9 +132,11 @@ UPDATE prod_dish SET pinyin_code = 'md', unit_name = '份', member_price2 = 36.0
 UPDATE prod_dish SET pinyin_code = 'xh', unit_name = '份', member_price2 = 33.00, member_price3 = 30.00 WHERE id = 8105;
 UPDATE prod_dish SET pinyin_code = 'smt', unit_name = '杯', member_price2 = 8.00, member_price3 = 8.00 WHERE id = 8106;
 
-INSERT INTO prod_spec_dict (id, tenant_id, spec_name, sort) VALUES
-(4101, 1001, '大份', 1), (4102, 1001, '中份', 2), (4103, 1001, '小份', 3), (4104, 1001, '半份', 4),
-(4111, 1002, '大锅', 1), (4112, 1002, '小锅', 2);
+INSERT INTO prod_spec_dict (id, tenant_id, store_id, spec_name, sort) VALUES
+(4105, 1001, 0, '标准', 0), (4101, 1001, 0, '大份', 1), (4102, 1001, 0, '中份', 2),
+(4103, 1001, 0, '小份', 3), (4104, 1001, 0, '半份', 4), (4106, 1001, 0, '美食广场分量', 5),
+(4121, 1001, 101, '单人份', 6),
+(4111, 1002, 0, '大锅', 1), (4112, 1002, 0, '小锅', 2);
 
 INSERT INTO prod_practice_group (id, tenant_id, store_id, group_name, allow_modify_qty, sort, status) VALUES
 (4301, 1001, 0, '辣度', 0, 1, 1),

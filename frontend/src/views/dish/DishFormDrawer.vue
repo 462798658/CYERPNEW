@@ -244,13 +244,9 @@
             <el-table-column label="规格" min-width="170">
               <template #default="{ row }">
                 <div style="display: flex; align-items: center; gap: 6px">
-                  <el-select v-model="row.specName" filterable allow-create default-first-option placeholder="选择规格"
+                  <el-select v-model="row.specName" filterable default-first-option placeholder="选择规格"
                              style="flex: 1">
-                    <el-option v-for="s in specDict" :key="s.id" :label="s.specName" :value="s.specName">
-                      <span>{{ s.specName }}</span>
-                      <el-tag v-if="s.status === 0" type="warning" size="small" effect="light"
-                              style="margin-left: 6px">已停用</el-tag>
-                    </el-option>
+                    <el-option v-for="s in specOptions" :key="s.id" :label="s.label" :value="s.value" />
                   </el-select>
                   <el-tag v-if="specStopped(row.specName)" type="warning" size="small" effect="light">已停用</el-tag>
                 </div>
@@ -332,6 +328,7 @@ const readOnly = ref(false)
 const storeLimited = ref(false)
 const units = ref<any[]>([])
 const specDict = ref<any[]>([])
+const specOptions = ref<any[]>([])
 const detail = ref<any>(null)
 const dishInput = ref<HTMLInputElement | null>(null)
 const bannerInput = ref<HTMLInputElement | null>(null)
@@ -454,15 +451,18 @@ function fmtDate(v: any) {
 
 async function loadDicts() {
   try {
-    const [u, s]: any = await Promise.all([
+    const [u, s, so]: any = await Promise.all([
       http.get('/units/options').catch(() => []),
-      http.get('/dish-spec-dict').catch(() => [])
+      http.get('/dish-spec-dict').catch(() => []),
+      http.get('/specs/options').catch(() => [])
     ])
     units.value = u || []
     specDict.value = s || []
+    specOptions.value = so || []
   } catch {
     units.value = []
     specDict.value = []
+    specOptions.value = []
   }
 }
 

@@ -95,14 +95,22 @@ public class DishDictController {
     @GetMapping("/dish-spec-dict")
     @RequirePerm("basic:dish:list")
     public Result<List<Map<String, Object>>> specDict() {
-        List<Map<String, Object>> rows = jdbc.queryForList("""
+        StringBuilder sql = new StringBuilder("""
                 SELECT id, spec_name, status FROM prod_spec_dict
-                WHERE tenant_id = ? AND deleted_flag = 0 ORDER BY sort, id
-                """, Ctx.tenantId());
+                WHERE tenant_id = ? AND deleted_flag = 0
+                """);
+        List<Object> args = new ArrayList<>();
+        args.add(Ctx.tenantId());
+        if (Ctx.user() != null && Ctx.user().isStoreScoped()) {
+            sql.append(" AND store_id IN (0, ?)");
+            args.add(Ctx.currentStoreId());
+        }
+        sql.append(" ORDER BY sort, id");
+        List<Map<String, Object>> rows = jdbc.queryForList(sql.toString(), args.toArray());
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> r : rows) {
             Map<String, Object> m = new LinkedHashMap<>();
-            m.put("id", SqlUtil.longOf(r.get("id")));
+            m.put("id", String.valueOf(SqlUtil.longOf(r.get("id"))));
             m.put("specName", r.get("spec_name"));
             m.put("status", SqlUtil.intOf(r.get("status"), 1));
             out.add(m);
