@@ -1,0 +1,3 @@
+# 本地上传临时目录（需求文档等），正式归档见 docs/requirements
+/uploads/
+.uploads/
