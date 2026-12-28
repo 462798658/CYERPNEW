@@ -132,6 +132,19 @@ UPDATE prod_dish SET pinyin_code = 'md', unit_name = '份', member_price2 = 36.0
 UPDATE prod_dish SET pinyin_code = 'xh', unit_name = '份', member_price2 = 33.00, member_price3 = 30.00 WHERE id = 8105;
 UPDATE prod_dish SET pinyin_code = 'smt', unit_name = '杯', member_price2 = 8.00, member_price3 = 8.00 WHERE id = 8106;
 
+INSERT INTO dish_badge (id, tenant_id, store_id, badge_name, display_type, image_url, source_type, status) VALUES
+(4401, 1001, 0, '招牌菜', 1, '/api/files/badge/badge-sample.png', 1, 1),
+(4402, 1001, 0, '新菜', 2, '', 1, 1),
+(4403, 1001, 0, '推荐菜', 2, '', 1, 1),
+(4404, 1001, 0, '美食菜系', 2, '', 2, 1),
+(4411, 1002, 0, '招牌菜', 2, '', 1, 1);
+
+INSERT INTO dish_badge_relation (id, tenant_id, badge_id, dish_id) VALUES
+(4501, 1001, 4401, 8001),
+(4502, 1001, 4401, 8004),
+(4503, 1001, 4402, 8012),
+(4504, 1001, 4403, 8011);
+
 INSERT INTO prod_spec_dict (id, tenant_id, store_id, spec_name, sort) VALUES
 (4105, 1001, 0, '标准', 0), (4101, 1001, 0, '大份', 1), (4102, 1001, 0, '中份', 2),
 (4103, 1001, 0, '小份', 3), (4104, 1001, 0, '半份', 4), (4106, 1001, 0, '美食广场分量', 5),

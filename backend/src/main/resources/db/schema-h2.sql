@@ -423,6 +423,37 @@ CREATE TABLE IF NOT EXISTS prod_dish (
 CREATE INDEX IF NOT EXISTS idx_prod_dish_store ON prod_dish (tenant_id, store_id, category_id, status, sort);
 CREATE INDEX IF NOT EXISTS idx_prod_dish_code ON prod_dish (tenant_id, store_id, dish_code);
 
+CREATE TABLE IF NOT EXISTS dish_badge (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  badge_name VARCHAR(4) NOT NULL,
+  display_type TINYINT DEFAULT 1,
+  image_url VARCHAR(255) DEFAULT '',
+  source_type TINYINT DEFAULT 2,
+  status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_dish_badge_store ON dish_badge (tenant_id, store_id, status);
+CREATE INDEX IF NOT EXISTS idx_dish_badge_name ON dish_badge (tenant_id, store_id, badge_name);
+
+CREATE TABLE IF NOT EXISTS dish_badge_relation (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  badge_id BIGINT NOT NULL,
+  dish_id BIGINT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uk_badge_dish UNIQUE (badge_id, dish_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_badge_relation_badge ON dish_badge_relation (badge_id);
+CREATE INDEX IF NOT EXISTS idx_badge_relation_dish ON dish_badge_relation (dish_id);
+
 CREATE TABLE IF NOT EXISTS prod_spec_dict (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,

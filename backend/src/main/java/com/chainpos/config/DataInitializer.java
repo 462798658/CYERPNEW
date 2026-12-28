@@ -24,11 +24,16 @@ public class DataInitializer implements CommandLineRunner {
     private final PermissionService permissionService;
     private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder();
 
-    public DataInitializer(JdbcTemplate jdbc, IdGen idGen, PermissionService permissionService) {
+    public DataInitializer(JdbcTemplate jdbc, IdGen idGen, PermissionService permissionService,
+                           @org.springframework.beans.factory.annotation.Value("${app.upload-dir:./data/uploads}")
+                           String uploadDir) {
         this.jdbc = jdbc;
         this.idGen = idGen;
         this.permissionService = permissionService;
+        this.uploadDir = uploadDir;
     }
+
+    private final String uploadDir;
 
     private record RoleDef(long id, long tenantId, String code, String name, int type, int scope) {}
     private record UserDef(long id, long tenantId, long storeId, String username, String name, String position,
@@ -40,6 +45,7 @@ public class DataInitializer implements CommandLineRunner {
         seedMenus();
         seedRolesAndUsers();
         seedDemoBusiness();
+        seedBadgeSampleImage();
         permissionService.invalidateAll();
         System.out.println("[Init] 菜单 " + count("sys_menu") + " 条，角色 " + count("sys_role")
                 + " 个，用户 " + count("sys_user") + " 个，订单 " + count("trade_order") + " 单");
@@ -67,6 +73,21 @@ public class DataInitializer implements CommandLineRunner {
                     str(m.get("perm")), str(m.get("path")), str(m.get("component")), str(m.get("icon")),
                     intOf(m.get("sort"), 0), intOf(m.get("clientType"), 1), intOf(m.get("platformOnly"), 0),
                     intOf(m.get("visible"), 1));
+        }
+    }
+
+    /** 图片风格角标演示素材：首次启动时写入上传目录，供种子数据引用 */
+    private void seedBadgeSampleImage() {
+        try {
+            java.nio.file.Path dir = java.nio.file.Paths.get(uploadDir).toAbsolutePath().normalize().resolve("badge");
+            java.nio.file.Path target = dir.resolve("badge-sample.png");
+            if (java.nio.file.Files.isRegularFile(target)) return;
+            java.nio.file.Files.createDirectories(dir);
+            try (InputStream in = new ClassPathResource("demo/badge-sample.png").getInputStream()) {
+                java.nio.file.Files.copy(in, target);
+            }
+        } catch (Exception e) {
+            System.out.println("[Init] 角标示例图片写入失败：" + e.getMessage());
         }
     }
 
@@ -110,6 +131,8 @@ public class DataInitializer implements CommandLineRunner {
                 "basic:unit:delete", "basic:unit:status");
         Set<String> specWritePerms = Set.of("basic:spec:create", "basic:spec:update",
                 "basic:spec:delete", "basic:spec:status");
+        Set<String> badgeWritePerms = Set.of("basic:badge:create", "basic:badge:update",
+                "basic:badge:delete", "basic:badge:status", "basic:badge:relate");
         for (RoleDef r : roles) {
             boolean basicWritable = "HQ_ADMIN".equals(r.code()) || "HQ_OPERATOR".equals(r.code())
                     || "STORE_MANAGER".equals(r.code());
@@ -134,6 +157,7 @@ public class DataInitializer implements CommandLineRunner {
                 if (!basicWritable && practiceWritePerms.contains(perm)) grant = false;
                 if (!basicWritable && unitWritePerms.contains(perm)) grant = false;
                 if (!basicWritable && specWritePerms.contains(perm)) grant = false;
+                if (!basicWritable && badgeWritePerms.contains(perm)) grant = false;
                 if (grant) {
                     jdbc.update("INSERT INTO sys_role_menu (id,tenant_id,role_id,menu_id,created_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)",
                             idGen.next(), r.tenantId(), r.id(), longOf(m.get("id")));
