@@ -25,9 +25,11 @@ public class DishFileController {
         this.root = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
 
+    private static final java.util.Set<String> TYPES = java.util.Set.of("dish", "combo");
+
     @GetMapping("/{type}/{name:.+}")
     public ResponseEntity<Resource> file(@PathVariable String type, @PathVariable String name) {
-        if (!"dish".equals(type) || !name.matches("[A-Za-z0-9\\u4e00-\\u9fa5._-]+")) {
+        if (!TYPES.contains(type) || !name.matches("[A-Za-z0-9\\u4e00-\\u9fa5._-]+")) {
             return ResponseEntity.notFound().build();
         }
         Path target = root.resolve(type).resolve(name).normalize();

@@ -202,6 +202,50 @@ VALUES (8021, 1001, 101, 2004, 'S001', '门店特调柠檬茶', 'mdtlnmc', 1, 12
 INSERT INTO prod_store_dish (id, tenant_id, store_id, dish_id, sale_price, member_price, sale_status, sold_out)
 VALUES (39901, 1001, 101, 8021, 12.00, 11.00, 1, 0);
 
+INSERT INTO prod_combo (id, tenant_id, store_id, combo_name, category_id, combo_type, price, member_price1, member_price2,
+                        member_price3, unit, channel, pos_code, pinyin_code, commission_type, commission_value, cost_price,
+                        order_limit, sale_weekdays, sale_time_slots, display_channels, image_url, banner_url,
+                        attr_discount, attr_min_consume, attr_point, attr_gift, attr_recommend, attr_gift_balance,
+                        status, hq_locked, sort) VALUES
+(61001, 1001, 0, '99元双人套餐', 2005, 1, 99.00, 95.00, 92.00, 89.00, '份', 'offline', 'TC099', '99YSRSCT', 0, 0.00, 45.00,
+        0, '1111111', '[{"start":"00:00","end":"23:59"}]', 'pos,scan,pad,staff', '/api/files/dish/D011.png', '/api/files/dish/D011-banner.png',
+        1, 1, 1, 1, 0, 1, 1, 1, 1),
+(61002, 1001, 0, '199元家庭套餐', 2005, 2, 199.00, 189.00, 185.00, 179.00, '份', 'offline', 'TC199', '199YJJTCT', 2, 5.00, 88.00,
+        2, '1111100', '[{"start":"10:00","end":"14:00"},{"start":"17:00","end":"21:00"}]', 'pos,pad', '/api/files/dish/D004.png', '/api/files/dish/D004-banner.png',
+        1, 1, 1, 1, 1, 1, 1, 1, 2),
+(61003, 1001, 101, '门店午市套餐', 2005, 2, 58.00, 55.00, 0.00, 0.00, '份', 'offline', 'MDWSTC', 'MDWSTC', 0, 0.00, 26.00,
+        0, '1111111', '[{"start":"10:30","end":"14:00"}]', 'pos,scan,pad,staff', '/api/files/dish/D008.png', '',
+        1, 1, 1, 1, 0, 1, 1, 0, 3),
+(61004, 1001, 0, '节日限定套餐', 2005, 1, 168.00, 0.00, 0.00, 0.00, '份', 'offline', 'JRXDT', 'JRXDT', 0, 0.00, 70.00,
+        0, '1111111', '[{"start":"00:00","end":"23:59"}]', 'pos,scan,pad,staff', '', '',
+        1, 1, 1, 1, 0, 1, 2, 1, 4);
+
+INSERT INTO combo_group (id, tenant_id, combo_id, group_name, select_count, repeat_allowed, select_mode, sort) VALUES
+(62001, 1001, 61001, '固定菜品', 4, 0, 'qty', 1),
+(62002, 1001, 61002, '主菜组', 1, 0, 'qty', 1),
+(62003, 1001, 61002, '饮品组', 2, 0, 'qty', 2),
+(62004, 1001, 61003, '主食组', 1, 0, 'qty', 1),
+(62005, 1001, 61003, '小菜组', 1, 0, 'qty', 2),
+(62006, 1001, 61004, '固定菜品', 3, 0, 'qty', 1);
+
+INSERT INTO combo_item (id, tenant_id, combo_id, group_id, dish_id, spec_id, spec_name, quantity, unit, price,
+                        add_price, reduce_price, is_required, sort) VALUES
+(63001, 1001, 61001, 62001, 8001, 4101, '大份', 1, '份', 48.00, 0, 0, 1, 1),
+(63002, 1001, 61001, 62001, 8007, 0, '', 2, '碗', 3.00, 0, 0, 1, 2),
+(63003, 1001, 61001, 62001, 8010, 0, '', 1, '杯', 8.00, 0, 0, 1, 3),
+(63011, 1001, 61002, 62002, 8004, 0, '', 1, '份', 58.00, 10.00, 0, 0, 1),
+(63012, 1001, 61002, 62002, 8006, 0, '', 1, '份', 36.00, 0, 0, 0, 2),
+(63013, 1001, 61002, 62002, 8002, 0, '', 1, '份', 32.00, 0, 5.00, 0, 3),
+(63014, 1001, 61002, 62003, 8009, 0, '', 2, '杯', 6.00, 0, 0, 0, 1),
+(63015, 1001, 61002, 62003, 8010, 0, '', 2, '杯', 8.00, 0, 0, 0, 2),
+(63021, 1001, 61003, 62004, 8008, 0, '', 1, '份', 18.00, 0, 0, 1, 1),
+(63022, 1001, 61003, 62004, 8007, 0, '', 1, '碗', 3.00, 0, 0, 0, 2),
+(63023, 1001, 61003, 62005, 8005, 0, '', 1, '份', 16.00, 0, 0, 0, 1),
+(63024, 1001, 61003, 62005, 8012, 0, '', 1, '份', 18.00, 0, 0, 0, 2),
+(63031, 1001, 61004, 62006, 8001, 0, '', 1, '份', 38.00, 0, 0, 1, 1),
+(63032, 1001, 61004, 62006, 8004, 0, '', 1, '份', 58.00, 0, 0, 1, 2),
+(63033, 1001, 61004, 62006, 8010, 0, '', 1, '杯', 8.00, 0, 0, 1, 3);
+
 INSERT INTO mem_type (id, tenant_id, type_code, type_name, discount_rate) VALUES
 (9101, 1001, 'NORMAL', '普通会员', 1.0000),
 (9102, 1001, 'SILVER', '银卡会员', 0.9500),

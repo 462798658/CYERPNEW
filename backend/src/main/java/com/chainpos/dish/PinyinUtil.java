@@ -6,7 +6,7 @@ import net.sourceforge.pinyin4j.format.HanyuPinyinOutputFormat;
 import net.sourceforge.pinyin4j.format.HanyuPinyinToneType;
 import net.sourceforge.pinyin4j.format.HanyuPinyinVCharType;
 
-final class PinyinUtil {
+public final class PinyinUtil {
     private static final HanyuPinyinOutputFormat FORMAT = new HanyuPinyinOutputFormat();
 
     static {
@@ -18,7 +18,7 @@ final class PinyinUtil {
     private PinyinUtil() {}
 
     /** 取名称首字母，非汉字保留字母数字，最多 20 位。 */
-    static String initials(String name) {
+    public static String initials(String name) {
         if (name == null || name.isBlank()) return "";
         StringBuilder sb = new StringBuilder();
         for (char c : name.toCharArray()) {

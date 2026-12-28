@@ -506,13 +506,82 @@ CREATE TABLE IF NOT EXISTS prod_store_dish (
 CREATE TABLE IF NOT EXISTS prod_combo (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
-  combo_code VARCHAR(32) NOT NULL,
-  combo_name VARCHAR(100) NOT NULL,
-  sale_price DECIMAL(12,2) DEFAULT 0,
+  store_id BIGINT DEFAULT 0,
+  combo_name VARCHAR(30) NOT NULL,
+  category_id BIGINT DEFAULT 0,
+  combo_type TINYINT DEFAULT 2,
+  price DECIMAL(10,2) DEFAULT 0,
+  member_price1 DECIMAL(10,2) DEFAULT 0,
+  member_price2 DECIMAL(10,2) DEFAULT 0,
+  member_price3 DECIMAL(10,2) DEFAULT 0,
+  unit VARCHAR(10) DEFAULT '',
+  channel VARCHAR(20) DEFAULT 'offline',
+  pos_code VARCHAR(32) DEFAULT '',
+  pinyin_code VARCHAR(64) DEFAULT '',
+  commission_type TINYINT DEFAULT 0,
+  commission_value DECIMAL(10,2) DEFAULT 0,
+  cost_price DECIMAL(10,2) DEFAULT 0,
+  order_limit INT DEFAULT 0,
+  sale_weekdays CHAR(7) DEFAULT '1111111',
+  sale_time_slots VARCHAR(500) DEFAULT '[{"start":"00:00","end":"23:59"}]',
+  display_channels VARCHAR(50) DEFAULT 'pos,scan,pad,staff',
+  image_url VARCHAR(255) DEFAULT '',
+  banner_url VARCHAR(255) DEFAULT '',
+  attr_discount TINYINT DEFAULT 1,
+  attr_min_consume TINYINT DEFAULT 1,
+  attr_point TINYINT DEFAULT 1,
+  attr_gift TINYINT DEFAULT 1,
+  attr_recommend TINYINT DEFAULT 0,
+  attr_gift_balance TINYINT DEFAULT 1,
   status TINYINT DEFAULT 1,
+  hq_locked TINYINT DEFAULT 0,
+  start_time TIMESTAMP NULL,
+  end_time TIMESTAMP NULL,
+  sort INT DEFAULT 0,
+  remark VARCHAR(255) DEFAULT '',
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS idx_prod_combo_store ON prod_combo (tenant_id, store_id, status, deleted_flag);
+CREATE INDEX IF NOT EXISTS idx_prod_combo_name ON prod_combo (tenant_id, combo_name);
+
+CREATE TABLE IF NOT EXISTS combo_group (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  combo_id BIGINT NOT NULL,
+  group_name VARCHAR(30) NOT NULL,
+  select_count INT DEFAULT 1,
+  repeat_allowed TINYINT DEFAULT 0,
+  select_mode VARCHAR(16) DEFAULT 'qty',
+  sort INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_combo_group ON combo_group (tenant_id, combo_id, sort);
+
+CREATE TABLE IF NOT EXISTS combo_item (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  combo_id BIGINT NOT NULL,
+  group_id BIGINT NOT NULL,
+  dish_id BIGINT NOT NULL,
+  spec_id BIGINT DEFAULT 0,
+  spec_name VARCHAR(32) DEFAULT '',
+  quantity DECIMAL(10,2) DEFAULT 1,
+  unit VARCHAR(10) DEFAULT '',
+  price DECIMAL(10,2) DEFAULT 0,
+  add_price DECIMAL(10,2) DEFAULT 0,
+  reduce_price DECIMAL(10,2) DEFAULT 0,
+  is_required TINYINT DEFAULT 0,
+  sort INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_combo_item ON combo_item (tenant_id, combo_id, group_id, sort);
 
 CREATE TABLE IF NOT EXISTS prod_tag (
   id BIGINT PRIMARY KEY,
@@ -566,6 +635,7 @@ CREATE TABLE IF NOT EXISTS trade_order_item (
   store_id BIGINT NOT NULL,
   order_id BIGINT NOT NULL,
   dish_id BIGINT NOT NULL,
+  combo_id BIGINT DEFAULT 0,
   dish_name VARCHAR(100) DEFAULT '',
   category_id BIGINT DEFAULT 0,
   unit_price DECIMAL(12,2) DEFAULT 0,

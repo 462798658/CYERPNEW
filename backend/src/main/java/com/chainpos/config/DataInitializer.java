@@ -102,6 +102,8 @@ public class DataInitializer implements CommandLineRunner {
         Set<String> dishWritePerms = Set.of("basic:dish:create", "basic:dish:update", "basic:dish:delete",
                 "basic:dish:status", "basic:dish:batch", "basic:dish:import", "basic:dish:image",
                 "basic:dish:sort", "basic:dish:price");
+        Set<String> comboWritePerms = Set.of("basic:combo:create", "basic:combo:update",
+                "basic:combo:delete", "basic:combo:status", "basic:combo:image");
         for (RoleDef r : roles) {
             boolean basicWritable = "HQ_ADMIN".equals(r.code()) || "HQ_OPERATOR".equals(r.code())
                     || "STORE_MANAGER".equals(r.code());
@@ -122,6 +124,7 @@ public class DataInitializer implements CommandLineRunner {
                 if (!basicWritable && tableWritePerms.contains(perm)) grant = false;
                 if (!categoryWritable && categoryWritePerms.contains(perm)) grant = false;
                 if (!basicWritable && dishWritePerms.contains(perm)) grant = false;
+                if (!basicWritable && comboWritePerms.contains(perm)) grant = false;
                 if (grant) {
                     jdbc.update("INSERT INTO sys_role_menu (id,tenant_id,role_id,menu_id,created_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)",
                             idGen.next(), r.tenantId(), r.id(), longOf(m.get("id")));
