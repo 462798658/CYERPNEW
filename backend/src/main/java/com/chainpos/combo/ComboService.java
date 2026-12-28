@@ -529,9 +529,17 @@ public class ComboService {
             }
         }
         List<Map<String, Object>> units = new ArrayList<>();
-        for (Map<String, Object> u : jdbc.queryForList("""
-                SELECT unit_code, unit_name FROM prod_unit WHERE tenant_id = ? AND deleted_flag = 0 ORDER BY id
-                """, Ctx.tenantId())) {
+        StringBuilder unitSql = new StringBuilder("""
+                SELECT unit_name FROM prod_unit WHERE tenant_id = ? AND deleted_flag = 0 AND status = 1
+                """);
+        List<Object> unitArgs = new ArrayList<>();
+        unitArgs.add(Ctx.tenantId());
+        if (scoped) {
+            unitSql.append(" AND store_id IN (0, ?)");
+            unitArgs.add(scopeStore);
+        }
+        unitSql.append(" ORDER BY sort_no, id");
+        for (Map<String, Object> u : jdbc.queryForList(unitSql.toString(), unitArgs.toArray())) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("value", SqlUtil.str(u.get("unit_name")));
             m.put("label", SqlUtil.str(u.get("unit_name")));

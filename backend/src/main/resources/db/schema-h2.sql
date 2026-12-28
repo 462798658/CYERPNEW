@@ -325,12 +325,20 @@ CREATE TABLE IF NOT EXISTS biz_surcharge (
 CREATE TABLE IF NOT EXISTS prod_unit (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
   unit_code VARCHAR(32) NOT NULL,
-  unit_name VARCHAR(32) NOT NULL,
+  unit_name VARCHAR(20) NOT NULL,
+  sort_no INT DEFAULT 0,
   status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   deleted_flag TINYINT DEFAULT 0
 );
+
+CREATE INDEX IF NOT EXISTS idx_prod_unit_store ON prod_unit (tenant_id, store_id, status, sort_no);
+CREATE INDEX IF NOT EXISTS idx_prod_unit_name ON prod_unit (tenant_id, store_id, unit_name);
 
 CREATE TABLE IF NOT EXISTS prod_category (
   id BIGINT PRIMARY KEY,

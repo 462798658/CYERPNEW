@@ -455,7 +455,7 @@ function fmtDate(v: any) {
 async function loadDicts() {
   try {
     const [u, s]: any = await Promise.all([
-      http.get('/crud/prod_unit/options').catch(() => []),
+      http.get('/units/options').catch(() => []),
       http.get('/dish-spec-dict').catch(() => [])
     ])
     units.value = u || []

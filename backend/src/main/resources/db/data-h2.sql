@@ -68,8 +68,13 @@ INSERT INTO biz_table (id, tenant_id, store_id, area_id, table_code, table_name,
 (20103, 1002, 201, 2012, 'B01', 'B01 包间', 12, 2, 20101, 300, 1, 3),
 (20201, 1002, 202, 2021, 'A01', 'A01 火锅桌', 6, 1, 20101, 0, 1, 1);
 
-INSERT INTO prod_unit (id, tenant_id, unit_code, unit_name) VALUES
-(4001, 1001, 'FEN', '份'), (4002, 1001, 'GE', '个'), (4003, 1001, 'BEI', '杯'), (4004, 1001, 'JIN', '斤');
+INSERT INTO prod_unit (id, tenant_id, store_id, unit_code, unit_name, sort_no) VALUES
+(4001, 1001, 0, 'FEN', '份', 1), (4002, 1001, 0, 'GE', '个', 2), (4003, 1001, 0, 'BEI', '杯', 3),
+(4004, 1001, 0, 'JIN', '斤', 4), (4005, 1001, 0, 'PING', '瓶', 5), (4006, 1001, 0, 'LI', '例', 6),
+(4007, 1001, 0, 'JIAN', '件', 7), (4008, 1001, 0, 'ZHI', '只', 8), (4009, 1001, 0, 'WEI', '位', 9),
+(4010, 1001, 0, 'HU', '壶', 10), (4011, 1001, 0, 'DA', '打', 11), (4012, 1001, 0, 'HE', '盒', 12),
+(4013, 1001, 101, 'TAO', '套', 13),
+(4021, 1002, 0, 'FEN', '份', 1), (4022, 1002, 0, 'PING', '瓶', 2), (4023, 1002, 0, 'GUO', '锅', 3);
 
 INSERT INTO prod_category (id, tenant_id, category_code, category_name, category_type, parent_id,
                            category_level, category_path, source, sort) VALUES
