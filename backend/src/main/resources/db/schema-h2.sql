@@ -454,6 +454,61 @@ CREATE TABLE IF NOT EXISTS dish_badge_relation (
 CREATE INDEX IF NOT EXISTS idx_badge_relation_badge ON dish_badge_relation (badge_id);
 CREATE INDEX IF NOT EXISTS idx_badge_relation_dish ON dish_badge_relation (dish_id);
 
+CREATE TABLE IF NOT EXISTS biz_output_station (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  station_code VARCHAR(32) DEFAULT '',
+  station_name VARCHAR(32) NOT NULL,
+  status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_output_station ON biz_output_station (tenant_id, store_id, status);
+
+CREATE TABLE IF NOT EXISTS eat_way_group (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  group_name VARCHAR(20) NOT NULL,
+  sort_no INT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_eat_way_group ON eat_way_group (tenant_id, store_id, status, sort_no);
+
+CREATE TABLE IF NOT EXISTS eat_way (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  group_id BIGINT NOT NULL,
+  eat_way_name VARCHAR(20) NOT NULL,
+  add_type VARCHAR(20) DEFAULT 'none',
+  add_amount DECIMAL(10,2) DEFAULT 0,
+  output_station_id BIGINT DEFAULT 0,
+  sort_no INT DEFAULT 0,
+  global_sort INT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_eat_way_group_sort ON eat_way (tenant_id, group_id, status, sort_no);
+CREATE INDEX IF NOT EXISTS idx_eat_way_global ON eat_way (tenant_id, store_id, status, global_sort);
+CREATE INDEX IF NOT EXISTS idx_eat_way_name ON eat_way (tenant_id, group_id, eat_way_name);
+
 CREATE TABLE IF NOT EXISTS prod_spec_dict (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,

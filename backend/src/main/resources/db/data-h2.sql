@@ -145,6 +145,34 @@ INSERT INTO dish_badge_relation (id, tenant_id, badge_id, dish_id) VALUES
 (4503, 1001, 4402, 8012),
 (4504, 1001, 4403, 8011);
 
+INSERT INTO biz_output_station (id, tenant_id, store_id, station_code, station_name, status) VALUES
+(4601, 1001, 0, 'HOT', '热菜档口', 1),
+(4602, 1001, 0, 'COLD', '凉菜档口', 1),
+(4603, 1001, 0, 'PASTRY', '面点档口', 1),
+(4604, 1001, 0, 'DRINK', '饮品档口', 1),
+(4605, 1001, 101, 'HOTPOT', '火锅档口', 1),
+(4611, 1002, 0, 'HOT', '热菜档口', 1);
+
+INSERT INTO eat_way_group (id, tenant_id, store_id, group_name, sort_no, status) VALUES
+(4701, 1001, 0, '粤菜', 1, 1),
+(4702, 1001, 0, '川菜', 2, 1),
+(4703, 1001, 0, '主食', 3, 1),
+(4704, 1001, 101, '本店推荐', 4, 1),
+(4711, 1002, 0, '锅底吃法', 1, 1);
+
+INSERT INTO eat_way (id, tenant_id, store_id, group_id, eat_way_name, add_type, add_amount,
+                     output_station_id, sort_no, global_sort, status) VALUES
+(4721, 1001, 0, 4701, '清淡', 'none', 0, 4601, 1, 1, 1),
+(4722, 1001, 0, 4701, '去盐', 'none', 0, 4601, 2, 2, 1),
+(4723, 1001, 0, 4701, '清蒸', 'none', 0, 4601, 3, 3, 1),
+(4724, 1001, 0, 4701, '红烧', 'whole', 5.00, 4601, 4, 4, 1),
+(4725, 1001, 0, 4702, '麻辣', 'none', 0, 4601, 1, 5, 1),
+(4726, 1001, 0, 4702, '微辣', 'none', 0, 4601, 2, 6, 1),
+(4727, 1001, 0, 4702, '加量', 'quantity', 3.00, 4603, 3, 7, 1),
+(4728, 1001, 0, 4703, '免葱', 'none', 0, 4602, 1, 8, 1),
+(4729, 1001, 101, 4704, '加芝士', 'whole', 6.00, 4605, 1, 9, 1),
+(4731, 1002, 0, 4711, '清汤', 'none', 0, 4611, 1, 1, 1);
+
 INSERT INTO prod_spec_dict (id, tenant_id, store_id, spec_name, sort) VALUES
 (4105, 1001, 0, '标准', 0), (4101, 1001, 0, '大份', 1), (4102, 1001, 0, '中份', 2),
 (4103, 1001, 0, '小份', 3), (4104, 1001, 0, '半份', 4), (4106, 1001, 0, '美食广场分量', 5),
