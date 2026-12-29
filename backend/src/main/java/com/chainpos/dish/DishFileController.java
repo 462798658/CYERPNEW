@@ -25,7 +25,7 @@ public class DishFileController {
         this.root = Paths.get(uploadDir).toAbsolutePath().normalize();
     }
 
-    private static final java.util.Set<String> TYPES = java.util.Set.of("dish", "combo");
+    private static final java.util.Set<String> TYPES = java.util.Set.of("dish", "combo", "badge");
 
     @GetMapping("/{type}/{name:.+}")
     public ResponseEntity<Resource> file(@PathVariable String type, @PathVariable String name) {
