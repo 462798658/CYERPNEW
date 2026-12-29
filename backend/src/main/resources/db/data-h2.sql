@@ -173,6 +173,23 @@ INSERT INTO eat_way (id, tenant_id, store_id, group_id, eat_way_name, add_type, 
 (4729, 1001, 101, 4704, '加芝士', 'whole', 6.00, 4605, 1, 9, 1),
 (4731, 1002, 0, 4711, '清汤', 'none', 0, 4611, 1, 1, 1);
 
+INSERT INTO must_order_plan (id, tenant_id, store_id, plan_name, channels, time_type, start_at, end_at,
+                             all_area, area_ids, order_type, rule_type, check_order, check_settle, status) VALUES
+(4801, 1001, 0, '每人必点蘸料', 'POS_DINE_IN,POS_FAST_FOOD,SCAN_DINE_IN', 1, NULL, NULL, 1, '', 1, 1, 1, 1, 1),
+(4802, 1001, 101, '包间必点招牌菜', 'SCAN_DINE_IN', 2, TIMESTAMP '2026-12-01 00:00:00', TIMESTAMP '2027-06-30 23:59:59',
+ 0, '1012', 2, 1, 0, 1, 1),
+(4803, 1001, 0, '元旦必点套餐', 'POS_DINE_IN,SCAN_DINE_IN,SCAN_TAKEOUT', 2,
+ TIMESTAMP '2027-01-01 00:00:00', TIMESTAMP '2027-01-03 23:59:59', 1, '', 2, 1, 1, 0, 1),
+(4804, 1001, 0, '圣诞必点饮品', 'SCAN_DINE_IN', 1, NULL, NULL, 1, '', 2, 1, 1, 1, 0);
+
+INSERT INTO must_order_plan_dish (id, tenant_id, plan_id, dish_id, dish_name, unit_name, spec_summary, qty, sort_no) VALUES
+(4811, 1001, 4801, 8007, '米饭', '碗', '', 1, 1),
+(4812, 1001, 4801, 8009, '可乐', '杯', '', 1, 2),
+(4821, 1001, 4802, 8004, '红烧肉', '份', '', 1, 1),
+(4831, 1001, 4803, 8011, '双人套餐', '份', '大份/小份', 1, 1),
+(4841, 1001, 4804, 8010, '酸梅汤', '杯', '', 2, 1),
+(4851, 1001, 4801, 8005, '拍黄瓜', '份', '', 2, 3);
+
 INSERT INTO prod_spec_dict (id, tenant_id, store_id, spec_name, sort) VALUES
 (4105, 1001, 0, '标准', 0), (4101, 1001, 0, '大份', 1), (4102, 1001, 0, '中份', 2),
 (4103, 1001, 0, '小份', 3), (4104, 1001, 0, '半份', 4), (4106, 1001, 0, '美食广场分量', 5),

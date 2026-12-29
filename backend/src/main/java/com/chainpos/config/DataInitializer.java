@@ -135,6 +135,8 @@ public class DataInitializer implements CommandLineRunner {
                 "basic:badge:delete", "basic:badge:status", "basic:badge:relate");
         Set<String> eatwayWritePerms = Set.of("basic:eatway:create", "basic:eatway:update",
                 "basic:eatway:delete", "basic:eatway:status", "basic:eatway:sort");
+        Set<String> mustorderWritePerms = Set.of("basic:mustorder:create", "basic:mustorder:update",
+                "basic:mustorder:delete", "basic:mustorder:status");
         for (RoleDef r : roles) {
             boolean basicWritable = "HQ_ADMIN".equals(r.code()) || "HQ_OPERATOR".equals(r.code())
                     || "STORE_MANAGER".equals(r.code());
@@ -161,6 +163,7 @@ public class DataInitializer implements CommandLineRunner {
                 if (!basicWritable && specWritePerms.contains(perm)) grant = false;
                 if (!basicWritable && badgeWritePerms.contains(perm)) grant = false;
                 if (!basicWritable && eatwayWritePerms.contains(perm)) grant = false;
+                if (!basicWritable && mustorderWritePerms.contains(perm)) grant = false;
                 if (grant) {
                     jdbc.update("INSERT INTO sys_role_menu (id,tenant_id,role_id,menu_id,created_at) VALUES (?,?,?,?,CURRENT_TIMESTAMP)",
                             idGen.next(), r.tenantId(), r.id(), longOf(m.get("id")));

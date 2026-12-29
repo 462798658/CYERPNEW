@@ -509,6 +509,47 @@ CREATE INDEX IF NOT EXISTS idx_eat_way_group_sort ON eat_way (tenant_id, group_i
 CREATE INDEX IF NOT EXISTS idx_eat_way_global ON eat_way (tenant_id, store_id, status, global_sort);
 CREATE INDEX IF NOT EXISTS idx_eat_way_name ON eat_way (tenant_id, group_id, eat_way_name);
 
+CREATE TABLE IF NOT EXISTS must_order_plan (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  store_id BIGINT DEFAULT 0,
+  plan_name VARCHAR(50) NOT NULL,
+  channels VARCHAR(255) DEFAULT '',
+  time_type TINYINT DEFAULT 1,
+  start_at TIMESTAMP NULL,
+  end_at TIMESTAMP NULL,
+  all_area TINYINT DEFAULT 1,
+  area_ids VARCHAR(255) DEFAULT '',
+  order_type TINYINT DEFAULT 1,
+  rule_type TINYINT DEFAULT 1,
+  check_order TINYINT DEFAULT 1,
+  check_settle TINYINT DEFAULT 0,
+  status TINYINT DEFAULT 1,
+  created_by BIGINT DEFAULT 0,
+  updated_by BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  deleted_flag TINYINT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_must_order_plan ON must_order_plan (tenant_id, store_id, status, start_at, end_at);
+CREATE INDEX IF NOT EXISTS idx_must_order_plan_name ON must_order_plan (tenant_id, store_id, plan_name);
+
+CREATE TABLE IF NOT EXISTS must_order_plan_dish (
+  id BIGINT PRIMARY KEY,
+  tenant_id BIGINT NOT NULL,
+  plan_id BIGINT NOT NULL,
+  dish_id BIGINT NOT NULL,
+  dish_name VARCHAR(100) NOT NULL,
+  unit_name VARCHAR(20) DEFAULT '',
+  spec_summary VARCHAR(120) DEFAULT '',
+  qty DECIMAL(10,2) DEFAULT 1,
+  sort_no INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_must_order_plan_dish ON must_order_plan_dish (tenant_id, plan_id);
+
 CREATE TABLE IF NOT EXISTS prod_spec_dict (
   id BIGINT PRIMARY KEY,
   tenant_id BIGINT NOT NULL,
